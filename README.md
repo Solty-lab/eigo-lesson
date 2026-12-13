@@ -53,8 +53,10 @@ lesson-01 は最初 `tools/build_l1.py` で JSON を作ったが、その後 `to
 - `tts.py` lesson.json の **ipa 欄から直接** 音声3本（ふつう・ゆっくり・単語）と segs を作る。
   `KOKORO_DIR=<モデルの場所> python3 tools/tts.py lessons/lesson-XX`。モデル（kokoro-v1.0.onnx / voices-v1.0.bin）は kokoro-onnx の GitHub リリースにある。
   英文をそのまま読ませると about の ə が [ɐ]、and・can が [æn(d)]・[kæn] と強く読まれるため、IPAから読ませている（12月13日に lesson-01 を作り直し）。
-  アクセントのない ə は Kokoro の弱いシュワ「ᵊ」にしている。声：レン af_bella、ロボ am_michael、モチ af_heart、単語 af_bella。
-- 表示：レッスンページ上部の「英文／日本語訳／発音記号」ボタンで、それぞれ別々にかくせる。かくした所はタップで1つずつ見られる（もう一度タップでかくれる）。設定はその端末に保存。
+  アクセントのない ə は Kokoro の弱いシュワ「ᵊ」にしている。
+  Kokoro は発話の最初の子音（b・k・d・tʃ・f など）の前に短い余計な声を付けるので、前に say を付けて作り、子音の直前で切り取っている。
+  区切りの開始は声の 0.3 秒前（iPad で途中から再生したときに頭が欠けないように）。声：レン af_bella、ロボ am_michael、モチ af_heart、単語 af_bella。
+- 表示：会話の英文・発音記号・日本語訳は最初ぼかしてあり、触った所だけはっきり見える（もう一度触るとぼける）。名前を触るとその行の3つをまとめて切りかえ。単語はぼかさない。ボタンは使わない（12月13日の希望）。開き直すとまたぼかした状態から始まる。
 - `segs.py` 無音検出で行・単語の区切り秒を出す / `build_l1.py` lesson-01 のJSONを作る / `icon.py` アイコン / `build_offline.py` 1ファイル版
 - GitHub: Solty-lab/eigo-lesson（2026-12-13 作成、非公開）。公開して Pages を main / (root) にすると https://solty-lab.github.io/eigo-lesson/ になる見込み。
 - レッスンを足したら、この置き場にも同じファイルを入れる（claude.ai のページとどちらも更新）。

@@ -41,19 +41,78 @@ def ipa2kokoro(ipa):
     s = re.sub(r"[^\s,.!?:;\"]+", weak, s)
     return s
 
+CARRIER = "sˈeɪ "   # 前に付けて後で切り取る言葉（say）
+
+
+def _frames(a, sr, W=120):
+    n = len(a) // W
+    x = a[:n * W].reshape(n, W)
+    db = 20 * np.log10(np.sqrt((x ** 2).mean(1)) + 1e-7)
+    sp = np.abs(np.fft.rfft(x * np.hanning(W), axis=1)) ** 2
+    fq = np.fft.rfftfreq(W, 1 / sr)
+    hf = 10 * np.log10(sp[:, fq >= 3000].sum(1) + 1e-12) - 10 * np.log10(sp[:, (fq > 0) & (fq < 1000)].sum(1) + 1e-12)
+    return db, hf
+
+
+_SAY = {}
+def _say_len(k, voice, speed, W):
+    key = (voice, speed)
+    if key not in _SAY:
+        a, sr = k.create(CARRIER.strip(), voice=voice, speed=speed, lang="en-us", is_phonemes=True)
+        db, _ = _frames(a.astype(np.float32), sr, W)
+        act = np.where(db > -30)[0]
+        _SAY[key] = act[-1] - act[0] + 1
+    return _SAY[key]
+
+
 def synth(k, ph, voice, speed):
-    a, sr = k.create(ph, voice=voice, speed=speed, lang="en-us", is_phonemes=True)
+    """1つの発話を作る。
+    Kokoro は発話の最初が子音のとき、その前に「ア」のような短い声を勝手に付けたり、
+    子音そのもの（fish の f など）を弱くしたりする。そこで子音で始まるときは、
+    わざと前に say を付けて作り（文の途中の子音はきちんと出るため）、その後で声が 15dB 以上下がる所
+    （k・t・b・d・tʃ の口を閉じる所や、f・s の始まり）より前を切り捨てる。"""
+    W = 120
+    body = ph.lstrip("ˈˌ")
+    lead = body[:1] in "pbtdkɡfvθðszʃʒh"   # 口を閉じる音・こすれる音で始まるときだけ（tʃ dʒ も含む）
+    a, sr = k.create((CARRIER + ph) if lead else ph, voice=voice, speed=speed, lang="en-us", is_phonemes=True)
     a = a.astype(np.float32)
-    # 前後の無音を切る
-    nz = np.where(np.abs(a) > 0.01)[0]
-    a = a[max(0, nz[0] - int(0.03 * sr)): nz[-1] + int(0.08 * sr)]
-    return a, sr
+    if lead:
+        db, hf = _frames(a, sr, W)
+        L = _say_len(k, voice, speed, W)           # 「say」だけの長さ（フレーム数）
+        on = int(np.argmax(db > -30))
+        lo, hi = on + int(0.5 * L), min(len(db), on + int(1.4 * L))
+        cut = None
+        for i in range(lo, hi):
+            pk = db[on + int(0.3 * L): i].max()
+            if db[i] < pk - 15:
+                cut = i; break
+        if cut is None:                             # 見つからなければ say なしで作る
+            a, sr = k.create(ph, voice=voice, speed=speed, lang="en-us", is_phonemes=True)
+            a = a.astype(np.float32); cut = 0
+        else:
+            cut = cut - 2                           # 子音の直前 10ms から
+        synth.last_cut = cut * W / sr
+        a = a[cut * W:]
+        f = int(0.008 * sr); a[:f] *= np.linspace(0, 1, f)
+        start = 0
+    else:
+        nz = np.where(np.abs(a) > 0.002)[0]
+        start = max(0, nz[0] - int(0.03 * sr))
+    nz = np.where(np.abs(a) > 0.002)[0]
+    return a[start: nz[-1] + int(0.12 * sr)], sr
+
 
 def build(k, items, path_wav, gap):
-    parts, segs, t, sr = [], [], 0.0, 24000
+    # 区切りの開始は声の 0.3 秒前（無音の中）にする。iPad などで途中から再生すると
+    # 出だしが少し遅れて頭が欠けることがあるため。ファイルの最初にも 0.4 秒の無音を置く。
+    sr = 24000
+    parts, segs, t = [np.zeros(int(0.4 * sr), np.float32)], [], 0.4
     for ph, voice, speed in items:
+        synth.last_cut = None
         a, sr = synth(k, ph, voice, speed)
-        segs.append([round(t, 2), round(t + len(a) / sr, 2)])
+        if synth.last_cut is not None:
+            print("  cut %4.0fms  say=%3.0fms  %s" % (synth.last_cut * 1000, _SAY[(voice, speed)] * 5, ph[:30]))
+        segs.append([round(max(0.0, t - 0.3), 2), round(t + len(a) / sr, 2)])
         parts += [a, np.zeros(int(gap * sr), np.float32)]
         t += len(a) / sr + gap
     x = np.concatenate(parts[:-1]); x = x / np.abs(x).max() * 0.89   # 音量をそろえる

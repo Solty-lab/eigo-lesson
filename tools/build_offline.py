@@ -22,9 +22,8 @@ def img_b64(path):
     return 'data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 
 
-SHOWBAR = ('<div class="showbar js-only" role="group" aria-label="文字を見せる・かくす"><span class="t">見せる：</span>'
-           '<button class="tg" data-show="en">英文</button><button class="tg" data-show="ja">日本語訳</button><button class="tg" data-show="ipa">発音記号</button>'
-           '<span class="hint">OFFにした所はしま模様でかくれます。タップすると1つずつ見られます（もう一度タップでかくれます）。</span></div>')
+HOWTO = ('文字はぼかしてあります。<b>▶</b>で聞いてから、たしかめたい英文・発音記号・日本語訳を<b>タッチ</b>するとはっきり見えます。'
+         'もう一度タッチでまたぼやけます。名前をタッチすると、その行をまとめて切りかえます。')
 
 PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>'
 
@@ -46,17 +45,16 @@ def lesson_html(item, l):
             out.append(f'<div><label>{e(a.get("label"))}</label><audio controls preload="metadata" data-kind="{e(k)}" '
                        f'data-segs="{e(segs)}" src="{src}"></audio></div>')
         out.append('</div></section>')
-    if l.get('lines') or l.get('words'):
-        out.append(SHOWBAR)
     if l.get('lines'):
         out.append(f'<h2>会話</h2><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>')
         out.append('<div class="ctrls js-only"><span class="t">1行ずつ再生：</span><div class="seg" role="group">'
-                   '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div><ol class="lines">')
+                   '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div>'
+                   f'<p class="howto js-only">{HOWTO}</p><ol class="lines">')
         for i, x in enumerate(l['lines']):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
             out.append(f'<li class="line"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
                        f'<div><div class="who {e(x["who"])}">{i+1}. {e(c["en"])}（{e(c["ja"])}）</div>'
-                       f'<div class="en" lang="en">{e(x["en"])}</div><div class="ipa">{e(x["ipa"])}</div><div class="ja">{e(x["ja"])}</div></div></li>')
+                       f'<div class="en" lang="en" tabindex="0">{e(x["en"])}</div><div class="ipa" tabindex="0">{e(x["ipa"])}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
     if l.get('words'):
         out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p><div class="words">')
@@ -66,8 +64,7 @@ def lesson_html(item, l):
             if L != last:
                 out.append(f'<div class="letter">{e(L)}</div>')
                 last = L
-            out.append(f'<div class="word" data-word="{i}"><button class="wplay js-only" aria-label="{e(w["w"])}を再生">{PLAY}</button>'
-                       f'<b class="en" lang="en">{e(w["w"])}</b><span class="ipa">{e(w["ipa"])}</span><small class="ipa">{e(w.get("seg"))}</small></div>')
+            out.append(f'<button class="word" data-word="{i}" aria-label="{e(w["w"])}を再生"><b lang="en">{e(w["w"])}</b><span class="ipa">{e(w["ipa"])}</span><small>{e(w.get("seg"))}</small></button>')
         out.append('</div>')
     if l.get('points'):
         out.append('<h2>発音のポイント</h2><ol class="points">' + ''.join(
@@ -91,7 +88,7 @@ def main():
                     f'<small>{e(it.get("subtitle"))}</small><span class="tags">{"".join(f"<span>{e(t)}</span>" for t in it.get("tags", []))}</span></span></a></li>'
                     for it in lst)
     icon = img_b64(os.path.join(SITE, 'icon-180.png'))
-    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only,.js .showbar.js-only{display:flex}.js .wplay.js-only{display:grid}html:not(.js) .word{padding-right:12px!important}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
+    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
     doc = f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>えいごレッスン</title>
@@ -103,7 +100,7 @@ def main():
 <section class="view" id="home"><header class="band"><div class="wrap"><div class="hero"><div><h1>親子の英会話レッスン</h1>
 <p>会話を聞いて、IPA（発音記号）を見て、まねして言ってみよう。</p></div>{hero}</div></div></header>
 <main class="wrap"><h2>レッスン一覧</h2><ul class="shelf">{cards}</ul>
-<h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>まず英語をかくして、音だけで聞いてみる</li><li>IPAを見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
+<h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
 <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer></section>
 {''.join(lesson_html(it, l) for it, l in lessons)}
 <script>{OFFLINE_JS}</script></body></html>'''
@@ -123,15 +120,14 @@ async function play(kind,i,el){const v=cur();const p=v&&v.querySelector('audio[d
  const segs=JSON.parse(p.dataset.segs||'[]');if(!segs[i])return;const same=on===el&&!au.paused;stop();if(same)return;
  v.querySelectorAll('audio').forEach(a=>a.pause());if(au.src!==p.src)au.src=p.src;stopAt=segs[i][1];on=el;el.classList.add('on');
  try{au.currentTime=segs[i][0];await au.play();raf=requestAnimationFrame(tick)}catch(e){stop()}}
-const KINDS=['en','ipa','ja'];
-function show(){const s=st.get('show',{en:true,ipa:true,ja:true});document.querySelectorAll('main').forEach(m=>KINDS.forEach(k=>m.classList.toggle('hide-'+k,!s[k])));
- document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.show]));const sp=st.get('speed','normal');document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.speed===sp))}
+function show(){const sp=st.get('speed','normal');document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.speed===sp))}
 function route(){stop();document.querySelectorAll('audio').forEach(a=>a.pause());const id=location.hash.slice(1);let v=id&&document.getElementById(id);
  if(!v||!v.classList.contains('view'))v=document.getElementById('home');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('cur',x===v));window.scrollTo(0,0)}
-function kindOf(el){return el.classList.contains('en')?'en':el.classList.contains('ja')?'ja':'ipa'}
-function reveal(ev){const el=ev.target.closest('.line .en,.line .ipa,.line .ja,.word .en,.word .ipa');if(!el)return false;const m=el.closest('main');if(!m||!m.classList.contains('hide-'+kindOf(el)))return false;el.classList.toggle('shown');return true}
-document.addEventListener('click',ev=>{if(reveal(ev))return;const b=ev.target.closest('[data-line],[data-word],[data-speed],[data-show]');if(!b)return;
- if(b.dataset.show){const k=b.dataset.show,s=st.get('show',{en:true,ipa:true,ja:true});s[k]=!s[k];st.set('show',s);document.querySelectorAll('.shown').forEach(x=>{if(kindOf(x)===k)x.classList.remove('shown')});show();return}
+function toggleLine(li){const t=[...li.querySelectorAll('.en,.ipa,.ja')];const all=t.every(x=>x.classList.contains('clear'));t.forEach(x=>x.classList.toggle('clear',!all))}
+function textTap(ev){const el=ev.target.closest('.line .en,.line .ipa,.line .ja');if(el){el.classList.toggle('clear');return true}
+ const w=ev.target.closest('.line .who');if(w){toggleLine(w.closest('.line'));return true}return false}
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.line .en,.line .ipa,.line .ja')){ev.preventDefault();ev.target.classList.toggle('clear')}});
+document.addEventListener('click',ev=>{if(textTap(ev))return;const b=ev.target.closest('[data-line],[data-word],[data-speed]');if(!b)return;
  if(b.dataset.speed){st.set('speed',b.dataset.speed);show();return}
  if(b.dataset.line!=null)play(st.get('speed','normal'),+b.dataset.line,b.closest('.line'));else play('words',+b.dataset.word,b)});
 document.addEventListener('play',ev=>{if(ev.target.tagName==='AUDIO'){stop();document.querySelectorAll('audio').forEach(a=>{if(a!==ev.target)a.pause()})}},true);
