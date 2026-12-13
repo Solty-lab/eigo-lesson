@@ -1,0 +1,17 @@
+{
+ "lessons": [
+  {
+   "id": "lesson-01",
+   "no": 1,
+   "title": "レンとロボとモチ：チーズ雲",
+   "subtitle": "ノート「My Dictionary」A〜Fの48語を全部使った会話",
+   "date": "2026-12-13",
+   "path": "lessons/lesson-01/",
+   "tags": [
+    "A〜F",
+    "48語",
+    "会話20行"
+   ]
+  }
+ ]
+}

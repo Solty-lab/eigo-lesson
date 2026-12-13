@@ -1,0 +1,834 @@
+{
+ "id": "lesson-01",
+ "no": 1,
+ "title": "レンとロボとモチ：チーズ雲",
+ "subtitle": "ノート「My Dictionary」A〜Fの48語を全部使った会話",
+ "intro": "親子で役を分けて読んでみてください。まず英語を隠して音だけで聞き、次にIPAを見ながらまねすると、耳と口の両方の練習になります。",
+ "ipaNote": "発音記号はアメリカ英語（General American）。日本の辞書でよく使う書き方に合わせて、r の音は /r/、アクセントは /ˈ/ で示しています。",
+ "characters": [
+  {
+   "key": "ren",
+   "en": "Ren",
+   "ja": "レン",
+   "desc": "絵が大好き"
+  },
+  {
+   "key": "robo",
+   "en": "Robo",
+   "ja": "ロボ",
+   "desc": "しゃべるカメラロボット"
+  },
+  {
+   "key": "mochi",
+   "en": "Mochi",
+   "ja": "モチ",
+   "desc": "くいしん坊のネコ"
+  }
+ ],
+ "audio": {
+  "normal": {
+   "file": "dialogue_normal.mp3",
+   "label": "ふつうの速さ",
+   "segs": [
+    [
+     0,
+     4.85
+    ],
+    [
+     5.38,
+     8.74
+    ],
+    [
+     9.32,
+     13.04
+    ],
+    [
+     13.67,
+     16.5
+    ],
+    [
+     17.0,
+     21.4
+    ],
+    [
+     22.1,
+     25.13
+    ],
+    [
+     25.76,
+     28.47
+    ],
+    [
+     29.14,
+     32.3
+    ],
+    [
+     32.8,
+     37.0
+    ],
+    [
+     37.5,
+     40.43
+    ],
+    [
+     41.08,
+     43.75
+    ],
+    [
+     44.29,
+     47.18
+    ],
+    [
+     47.72,
+     50.61
+    ],
+    [
+     51.15,
+     52.92
+    ],
+    [
+     53.55,
+     56.82
+    ],
+    [
+     57.49,
+     62.09
+    ],
+    [
+     62.63,
+     65.45
+    ],
+    [
+     65.98,
+     69.27
+    ],
+    [
+     69.86,
+     73.28
+    ],
+    [
+     73.84,
+     76.62
+    ]
+   ]
+  },
+  "slow": {
+   "file": "dialogue_slow.mp3",
+   "label": "ゆっくり",
+   "segs": [
+    [
+     0,
+     6.88
+    ],
+    [
+     8.28,
+     13.23
+    ],
+    [
+     14.6,
+     19.87
+    ],
+    [
+     21.33,
+     25.23
+    ],
+    [
+     26.61,
+     32.76
+    ],
+    [
+     34.2,
+     38.43
+    ],
+    [
+     39.86,
+     43.77
+    ],
+    [
+     45.29,
+     49.66
+    ],
+    [
+     51.14,
+     56.96
+    ],
+    [
+     58.35,
+     62.79
+    ],
+    [
+     64.21,
+     67.95
+    ],
+    [
+     69.29,
+     73.39
+    ],
+    [
+     74.8,
+     78.92
+    ],
+    [
+     80.3,
+     82.87
+    ],
+    [
+     84.2,
+     88.79
+    ],
+    [
+     90.27,
+     96.75
+    ],
+    [
+     98.07,
+     102.14
+    ],
+    [
+     103.53,
+     108.28
+    ],
+    [
+     109.79,
+     114.62
+    ],
+    [
+     115.96,
+     119.92
+    ]
+   ]
+  },
+  "words": {
+   "file": "words_48.mp3",
+   "label": "単語48語",
+   "segs": [
+    [
+     0,
+     0.75
+    ],
+    [
+     2.05,
+     2.97
+    ],
+    [
+     4.25,
+     5.16
+    ],
+    [
+     6.41,
+     7.45
+    ],
+    [
+     8.7,
+     9.69
+    ],
+    [
+     10.99,
+     12.01
+    ],
+    [
+     13.27,
+     14.32
+    ],
+    [
+     15.56,
+     16.66
+    ],
+    [
+     17.92,
+     18.68
+    ],
+    [
+     20.04,
+     20.8
+    ],
+    [
+     22.1,
+     22.88
+    ],
+    [
+     24.12,
+     25.09
+    ],
+    [
+     26.42,
+     27.36
+    ],
+    [
+     28.64,
+     29.51
+    ],
+    [
+     30.87,
+     31.86
+    ],
+    [
+     32.96,
+     33.89
+    ],
+    [
+     35.17,
+     36.07
+    ],
+    [
+     37.22,
+     38.09
+    ],
+    [
+     39.38,
+     40.29
+    ],
+    [
+     41.67,
+     42.57
+    ],
+    [
+     43.88,
+     44.73
+    ],
+    [
+     46.03,
+     46.84
+    ],
+    [
+     48.09,
+     48.88
+    ],
+    [
+     50.16,
+     50.94
+    ],
+    [
+     52.19,
+     53.17
+    ],
+    [
+     54.44,
+     55.48
+    ],
+    [
+     56.72,
+     57.55
+    ],
+    [
+     58.89,
+     59.83
+    ],
+    [
+     61.07,
+     61.98
+    ],
+    [
+     63.27,
+     64.14
+    ],
+    [
+     65.41,
+     66.46
+    ],
+    [
+     67.71,
+     68.69
+    ],
+    [
+     69.93,
+     70.78
+    ],
+    [
+     72.08,
+     72.85
+    ],
+    [
+     74.16,
+     75.13
+    ],
+    [
+     76.4,
+     77.18
+    ],
+    [
+     78.44,
+     79.29
+    ],
+    [
+     80.55,
+     81.51
+    ],
+    [
+     82.69,
+     83.8
+    ],
+    [
+     85.12,
+     86.38
+    ],
+    [
+     87.63,
+     88.47
+    ],
+    [
+     89.75,
+     90.6
+    ],
+    [
+     91.93,
+     92.82
+    ],
+    [
+     94.11,
+     94.89
+    ],
+    [
+     96.1,
+     97.01
+    ],
+    [
+     98.32,
+     99.14
+    ],
+    [
+     100.38,
+     101.26
+    ],
+    [
+     102.51,
+     103.32
+    ]
+   ]
+  }
+ },
+ "lines": [
+  {
+   "who": "ren",
+   "en": "Robo, come here! I woke up early, before dawn, because I had an exciting dream.",
+   "ipa": "/ˈroʊboʊ, ˈkʌm ˈhɪr! aɪ ˈwoʊk ˈʌp ˈɜːrli, bɪˈfɔːr ˈdɔːn, bɪˈkɔːz aɪ ˈhæd ən ɪkˈsaɪtɪŋ ˈdriːm./",
+   "ja": "ロボ、来て！夜明け前に早起きしちゃった。ワクワクする夢を見たから。"
+  },
+  {
+   "who": "robo",
+   "en": "Beep! May I ask a question? What was the dream about?",
+   "ipa": "/ˈbiːp! meɪ aɪ ˈæsk ə ˈkwestʃən? ˈwʌt wəz ðə ˈdriːm əˈbaʊt?/",
+   "ja": "ピッ！質問してもいいですか？どんな夢でしたか？"
+  },
+  {
+   "who": "ren",
+   "en": "I was a fish in a red coat. I could fly fast around the Earth!",
+   "ipa": "/aɪ wəz ə ˈfɪʃ ɪn ə ˈred ˈkoʊt. aɪ kəd ˈflaɪ ˈfæst əˈraʊnd ði ˈɜːrθ!/",
+   "ja": "赤いコートを着た魚になってたの。地球のまわりを速く飛べたんだ！"
+  },
+  {
+   "who": "mochi",
+   "en": "A fish? Meow! I always believe in fish.",
+   "ipa": "/ə ˈfɪʃ? miˈaʊ! aɪ ˈɔːlweɪz bɪˈliːv ɪn ˈfɪʃ./",
+   "ja": "魚？ニャー！いつだって魚を信じてるニャ。"
+  },
+  {
+   "who": "robo",
+   "en": "Beep. I can't find any fish. I can only find a carrot and a cookie.",
+   "ipa": "/ˈbiːp. aɪ ˈkænt ˈfaɪnd ˈeni ˈfɪʃ. aɪ kən ˈoʊnli ˈfaɪnd ə ˈkærət ən ə ˈkʊki./",
+   "ja": "ピッ。魚は見つかりません。見つかるのはニンジンとクッキーだけです。"
+  },
+  {
+   "who": "ren",
+   "en": "Don't touch my cookie! It is my power for drawing.",
+   "ipa": "/ˈdoʊnt ˈtʌtʃ maɪ ˈkʊki! ɪt ɪz maɪ ˈpaʊər fər ˈdrɔːɪŋ./",
+   "ja": "クッキーにさわらないで！お絵かきのパワーなんだから。"
+  },
+  {
+   "who": "robo",
+   "en": "I am a camera. I do not eat. Say \"Cheese!\"",
+   "ipa": "/aɪ əm ə ˈkæmərə. aɪ duː ˈnɑːt ˈiːt. ˈseɪ ˈtʃiːz!/",
+   "ja": "わたしはカメラです。食べません。はい、「チーズ！」"
+  },
+  {
+   "who": "mochi",
+   "en": "Cheese? Where? I feel hungry. My plate is empty!",
+   "ipa": "/ˈtʃiːz? ˈwer? aɪ ˈfiːl ˈhʌŋɡri. maɪ ˈpleɪt ɪz ˈempti!/",
+   "ja": "チーズ？どこ？おなかすいたニャ。お皿がからっぽ！"
+  },
+  {
+   "who": "ren",
+   "en": "Okay, let's begin our adventure! We will find fruit, flowers, and fish.",
+   "ipa": "/oʊˈkeɪ, ˈlets bɪˈɡɪn aʊər ədˈventʃər! wi wɪl ˈfaɪnd ˈfruːt, ˈflaʊərz, ən ˈfɪʃ./",
+   "ja": "よし、冒険を始めよう！果物と花と魚を見つけるぞ。"
+  },
+  {
+   "who": "robo",
+   "en": "Question. Is fish free? Or is fish expensive?",
+   "ipa": "/ˈkwestʃən. ɪz ˈfɪʃ ˈfriː? ɔːr ɪz ˈfɪʃ ɪkˈspensɪv?/",
+   "ja": "質問。魚はタダですか？それとも高いですか？"
+  },
+  {
+   "who": "mochi",
+   "en": "Fish is free for me, because I am very cute.",
+   "ipa": "/ˈfɪʃ ɪz ˈfriː fər ˈmiː, bɪˈkɔːz aɪ əm ˈveri ˈkjuːt./",
+   "ja": "魚はモチにはタダだニャ。だって、とってもかわいいから。"
+  },
+  {
+   "who": "ren",
+   "en": "Look! That cloud is a different color. It is yellow!",
+   "ipa": "/ˈlʊk! ðæt ˈklaʊd ɪz ə ˈdɪfərənt ˈkʌlər. ɪt ɪz ˈjeloʊ!/",
+   "ja": "見て！あの雲、ちがう色だよ。黄色い！"
+  },
+  {
+   "who": "robo",
+   "en": "Checking... I decide: it is a cheese cloud.",
+   "ipa": "/ˈtʃekɪŋ... aɪ dɪˈsaɪd: ɪt ɪz ə ˈtʃiːz ˈklaʊd./",
+   "ja": "確認中…決定しました。あれはチーズ雲です。"
+  },
+  {
+   "who": "mochi",
+   "en": "What a delight! Can I eat it?",
+   "ipa": "/ˈwʌt ə dɪˈlaɪt! kən aɪ ˈiːt ɪt?/",
+   "ja": "なんてうれしい！食べていい？"
+  },
+  {
+   "who": "ren",
+   "en": "No, you can't. But I can draw it. I have drawing ability!",
+   "ipa": "/ˈnoʊ, ju ˈkænt. bət aɪ kən ˈdrɔː ɪt. aɪ ˈhæv ˈdrɔːɪŋ əˈbɪləti!/",
+   "ja": "だめ！でも描くことはできる。絵の才能があるんだから！"
+  },
+  {
+   "who": "robo",
+   "en": "Answer accepted. Your picture is dynamic. It will dazzle the world!",
+   "ipa": "/ˈænsər əkˈseptɪd. jʊr ˈpɪktʃər ɪz daɪˈnæmɪk. ɪt wɪl ˈdæzəl ðə ˈwɜːrld!/",
+   "ja": "答えを受け付けました。あなたの絵は力強い。世界をあっと言わせるでしょう！"
+  },
+  {
+   "who": "mochi",
+   "en": "Then draw eight fish for me. It is my destiny.",
+   "ipa": "/ˈðen ˈdrɔː ˈeɪt ˈfɪʃ fər ˈmiː. ɪt ɪz maɪ ˈdestəni./",
+   "ja": "じゃあ魚を8匹描いてニャ。それがモチの運命ニャ。"
+  },
+  {
+   "who": "ren",
+   "en": "That's easy! This is so much fun. Let's be friends forever!",
+   "ipa": "/ˈðæts ˈiːzi! ˈðɪs ɪz ˈsoʊ ˈmʌtʃ ˈfʌn. ˈlets bi ˈfrendz fərˈevər!/",
+   "ja": "かんたん！すっごく楽しい。ずっと友だちでいよう！"
+  },
+  {
+   "who": "robo",
+   "en": "Mission achieved! We will become the best team. Beep beep!",
+   "ipa": "/ˈmɪʃən əˈtʃiːvd! wi wɪl bɪˈkʌm ðə ˈbest ˈtiːm. ˈbiːp ˈbiːp!/",
+   "ja": "ミッション達成！最高のチームになります。ピッピッ！"
+  },
+  {
+   "who": "mochi",
+   "en": "Good. Now I will enjoy my nap by the window. Zzz...",
+   "ipa": "/ˈɡʊd. ˈnaʊ aɪ wɪl ɪnˈdʒɔɪ maɪ ˈnæp baɪ ðə ˈwɪndoʊ. (zzz…)/",
+   "ja": "よろしい。じゃ、窓のそばでお昼寝を楽しむニャ。グー…"
+  }
+ ],
+ "wordsTitle": "ノートの48語",
+ "wordsNote": "ノートと同じように、音ごとに「-」で区切った列もつけています。",
+ "words": [
+  {
+   "w": "Ask",
+   "ipa": "/æsk/",
+   "seg": "æ-s-k"
+  },
+  {
+   "w": "Answer",
+   "ipa": "/ˈænsər/",
+   "seg": "æ-n-s-ər"
+  },
+  {
+   "w": "About",
+   "ipa": "/əˈbaʊt/",
+   "seg": "ə-b-aʊ-t"
+  },
+  {
+   "w": "Always",
+   "ipa": "/ˈɔːlweɪz/",
+   "seg": "ɔː-l-w-eɪ-z"
+  },
+  {
+   "w": "Ability",
+   "ipa": "/əˈbɪləti/",
+   "seg": "ə-b-ɪ-l-ə-t-i"
+  },
+  {
+   "w": "Accept",
+   "ipa": "/əkˈsept/",
+   "seg": "ə-k-s-e-p-t"
+  },
+  {
+   "w": "Achieve",
+   "ipa": "/əˈtʃiːv/",
+   "seg": "ə-tʃ-iː-v"
+  },
+  {
+   "w": "Adventure",
+   "ipa": "/ədˈventʃər/",
+   "seg": "ə-d-v-e-n-tʃ-ər"
+  },
+  {
+   "w": "Be",
+   "ipa": "/biː/",
+   "seg": "b-iː"
+  },
+  {
+   "w": "But",
+   "ipa": "/bʌt/",
+   "seg": "b-ʌ-t"
+  },
+  {
+   "w": "By",
+   "ipa": "/baɪ/",
+   "seg": "b-aɪ"
+  },
+  {
+   "w": "Because",
+   "ipa": "/bɪˈkɔːz/",
+   "seg": "b-ɪ-k-ɔː-z"
+  },
+  {
+   "w": "Before",
+   "ipa": "/bɪˈfɔːr/",
+   "seg": "b-ɪ-f-ɔː-r"
+  },
+  {
+   "w": "Begin",
+   "ipa": "/bɪˈɡɪn/",
+   "seg": "b-ɪ-ɡ-ɪ-n"
+  },
+  {
+   "w": "Believe",
+   "ipa": "/bɪˈliːv/",
+   "seg": "b-ɪ-l-iː-v"
+  },
+  {
+   "w": "Become",
+   "ipa": "/bɪˈkʌm/",
+   "seg": "b-ɪ-k-ʌ-m"
+  },
+  {
+   "w": "Cookie",
+   "ipa": "/ˈkʊki/",
+   "seg": "k-ʊ-k-i"
+  },
+  {
+   "w": "Carrot",
+   "ipa": "/ˈkærət/",
+   "seg": "k-æ-r-ə-t"
+  },
+  {
+   "w": "Cheese",
+   "ipa": "/tʃiːz/",
+   "seg": "tʃ-iː-z"
+  },
+  {
+   "w": "Cloud",
+   "ipa": "/klaʊd/",
+   "seg": "k-l-aʊ-d"
+  },
+  {
+   "w": "Camera",
+   "ipa": "/ˈkæmərə/",
+   "seg": "k-æ-m-ə-r-ə"
+  },
+  {
+   "w": "Coat",
+   "ipa": "/koʊt/",
+   "seg": "k-oʊ-t"
+  },
+  {
+   "w": "Color",
+   "ipa": "/ˈkʌlər/",
+   "seg": "k-ʌ-l-ər"
+  },
+  {
+   "w": "Come",
+   "ipa": "/kʌm/",
+   "seg": "k-ʌ-m"
+  },
+  {
+   "w": "Destiny",
+   "ipa": "/ˈdestəni/",
+   "seg": "d-e-s-t-ə-n-i"
+  },
+  {
+   "w": "Dynamic",
+   "ipa": "/daɪˈnæmɪk/",
+   "seg": "d-aɪ-n-æ-m-ɪ-k"
+  },
+  {
+   "w": "Dawn",
+   "ipa": "/dɔːn/",
+   "seg": "d-ɔː-n"
+  },
+  {
+   "w": "Delight",
+   "ipa": "/dɪˈlaɪt/",
+   "seg": "d-ɪ-l-aɪ-t"
+  },
+  {
+   "w": "Dazzle",
+   "ipa": "/ˈdæzəl/",
+   "seg": "d-æ-z-ə-l"
+  },
+  {
+   "w": "Dream",
+   "ipa": "/driːm/",
+   "seg": "d-r-iː-m"
+  },
+  {
+   "w": "Decide",
+   "ipa": "/dɪˈsaɪd/",
+   "seg": "d-ɪ-s-aɪ-d"
+  },
+  {
+   "w": "Different",
+   "ipa": "/ˈdɪfərənt/",
+   "seg": "d-ɪ-f-ə-r-ə-n-t"
+  },
+  {
+   "w": "Easy",
+   "ipa": "/ˈiːzi/",
+   "seg": "iː-z-i"
+  },
+  {
+   "w": "Eight",
+   "ipa": "/eɪt/",
+   "seg": "eɪ-t"
+  },
+  {
+   "w": "Enjoy",
+   "ipa": "/ɪnˈdʒɔɪ/",
+   "seg": "ɪ-n-dʒ-ɔɪ"
+  },
+  {
+   "w": "Earth",
+   "ipa": "/ɜːrθ/",
+   "seg": "ɜːr-θ"
+  },
+  {
+   "w": "Early",
+   "ipa": "/ˈɜːrli/",
+   "seg": "ɜːr-l-i"
+  },
+  {
+   "w": "Empty",
+   "ipa": "/ˈempti/",
+   "seg": "e-m-p-t-i"
+  },
+  {
+   "w": "Exciting",
+   "ipa": "/ɪkˈsaɪtɪŋ/",
+   "seg": "ɪ-k-s-aɪ-t-ɪ-ŋ"
+  },
+  {
+   "w": "Expensive",
+   "ipa": "/ɪkˈspensɪv/",
+   "seg": "ɪ-k-s-p-e-n-s-ɪ-v"
+  },
+  {
+   "w": "Fish",
+   "ipa": "/fɪʃ/",
+   "seg": "f-ɪ-ʃ"
+  },
+  {
+   "w": "Flower",
+   "ipa": "/ˈflaʊər/",
+   "seg": "f-l-aʊ-ər"
+  },
+  {
+   "w": "Fruit",
+   "ipa": "/fruːt/",
+   "seg": "f-r-uː-t"
+  },
+  {
+   "w": "Fun",
+   "ipa": "/fʌn/",
+   "seg": "f-ʌ-n"
+  },
+  {
+   "w": "Fast",
+   "ipa": "/fæst/",
+   "seg": "f-æ-s-t"
+  },
+  {
+   "w": "Free",
+   "ipa": "/friː/",
+   "seg": "f-r-iː"
+  },
+  {
+   "w": "Find",
+   "ipa": "/faɪnd/",
+   "seg": "f-aɪ-n-d"
+  },
+  {
+   "w": "Feel",
+   "ipa": "/fiːl/",
+   "seg": "f-iː-l"
+  }
+ ],
+ "points": [
+  {
+   "t": "/æ/ と /ʌ/ のちがい",
+   "d": "/æ/ は「エ」の口で「ア」と言う平たい音（ask, answer, fast, carrot, camera, dazzle）。/ʌ/ は口をあまり開けずに短く「ア」（but, come, color, fun, become）。fast と fun を交互に言うと差がわかります。"
+  },
+  {
+   "t": "あいまい母音 /ə/（シュワ）",
+   "d": "力を抜いた弱い「ア」。アクセントのない所によく出ます（about, ability, adventure, carrot, camera）。about は「アバウト」ではなく、最初の ə はほとんど聞こえないくらい弱く言います。"
+  },
+  {
+   "t": "二重母音",
+   "d": "/aʊ/（about, cloud, flower）、/eɪ/（eight, always）、/oʊ/（coat）、/ɔɪ/（enjoy）、/aɪ/（by, find）。coat は「コート」と伸ばさず「コウト」に近い動きです。"
+  },
+  {
+   "t": "r の母音 /ɜːr/ と /ər/",
+   "d": "Earth, early は舌を少し奥に丸めたまま伸ばす音。「アース」と口を開けないのがコツです。answer, color, adventure の語尾 /ər/ はその弱い形です。"
+  },
+  {
+   "t": "θ と ð",
+   "d": "Earth の /θ/ は舌先を歯に軽く当てて息だけ出す音（「ス」ではありません）。the, then, that の /ð/ は同じ形で声を出す音です。"
+  },
+  {
+   "t": "/tʃ/ と /dʒ/",
+   "d": "cheese, achieve, adventure は /tʃ/（チ）。enjoy は /dʒ/（ヂ）。"
+  },
+  {
+   "t": "f と v、b と v",
+   "d": "f/v は上の歯を下くちびるに当てる音（fish, free, feel / believe, very, forever）。believe には /b/ と /v/ が両方入っているので、くちびるの形の練習にぴったりです。"
+  },
+  {
+   "t": "l と r",
+   "d": "l は舌先を上の歯ぐきにつける（cloud, color, flower, delight）。r は舌先をどこにもつけない（carrot, fruit, free, dream）。flower と fruit を続けて言う練習がおすすめです。"
+  },
+  {
+   "t": "長い /iː/ と短い /ɪ/",
+   "d": "cheese, feel, easy（長くはっきり）と fish, begin, different（短くゆるく）。"
+  },
+  {
+   "t": "音のつながり",
+   "d": "woke up は「ウォウカップ」、believe in は「ビリーヴィン」のようにつながります。can は文中で弱く /kən/、can't は強く /kænt/ なので、聞き分けのポイントになります。What a や eat it の t は、アメリカ英語では「ラ」に近い軽い音（ら行のような弾き音）になることが多いです。"
+  },
+  {
+   "t": "最後の子音に母音をつけない",
+   "d": "dream は「ドリーム」ではなく /driːm/ で、m で口を閉じて終わります。find, cloud の d も同じです。"
+  }
+ ],
+ "notesTitle": "お子さんのノートについて",
+ "notesLead": "ノートのIPAはとてもよく書けています。Ask, Answer, About, Always, Ability, Accept, Achieve, Adventure の区切り方は、辞書の発音とほぼ同じです。accept の cc が /k/ と /s/ の2つの音だと気づいているのは、すばらしいところです。",
+ "notes": [
+  {
+   "t": "Achieve と Adventure",
+   "d": "写真では /tʃ/ が「ts」のようにも見えました。正しい記号は /tʃ/（t と ʃ をくっつけた形）です。読み取りちがいかもしれません。"
+  },
+  {
+   "t": "例文の IPA",
+   "d": "/drɔːɪŋ/, /əˈbɪləti/, /ɡɑːd/（アメリカ英語）はそのとおりです。from は強く言うと /frʌm/、普段の会話では弱く /frəm/ になることが多いです。am も文の中では弱く /əm/ になりやすいです。"
+  },
+  {
+   "t": "例文の英語",
+   "d": "「I am given drawing ability from God!」は気持ちが伝わる文です。もう少し自然にするなら「I was given drawing ability by God!」（B のページの by を使えます）や「God gave me a gift for drawing!」があります。"
+  }
+ ],
+ "caveats": [
+  "発音記号は音声合成用の発音辞書（espeak）の結果と照らし合わせました。辞書によって書き方がちがう語があります。例：because /bɪˈkʌz/、enjoy /enˈdʒɔɪ/、exciting /ekˈsaɪtɪŋ/、camera /ˈkæmrə/、different /ˈdɪfrənt/、always /ˈɑːlweɪz/、dawn /dɑːn/。どれも実際に使われる発音です。",
+  "e は /ɛ/、r は /ɹ/、/ər/ は /ɚ/ と書く辞書もあります。記号がちがうだけで、同じ音です。",
+  "音声はオープンソースの音声合成（Kokoro）で作った機械の声で、人の耳では確かめていません。イントネーションや一部の発音が不自然な所があるかもしれないので、気になる単語は辞書アプリの音声でも確かめてください。",
+  "1行ずつ・1語ずつの再生は、音声の無音の部分を機械で見つけて区切っています。区切りが少しずれている所があるかもしれません。"
+ ]
+}

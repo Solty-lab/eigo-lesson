@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>親子の英会話レッスン</title>
+<meta name="claude:search" content="親子で使う英会話レッスンの本棚ページ。レッスンを選ぶと、会話文を英語・発音記号（IPA）・日本語訳で読み、1行ずつや1語ずつ音声を再生できる。空色の帯に黄色いチーズ雲の絵があり、スマホでも使いやすい。フォニックス、発音練習、英語の教材集。">
+<meta name="apple-mobile-web-app-title" content="えいごレッスン">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f7ae0">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Charis+SIL:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#18202e,#eef2f8);--soft:light-dark(#5a6475,#a9b4c6);
+--sky:light-dark(#1f7ae0,#173a6b);--sky2:light-dark(#e8f2fd,#14233b);--cheese:#ffc93c;--cheese-ink:#3a2a00;
+--line:light-dark(#d9e3ef,#24344f);--card:light-dark(#f6f9fd,#132036);
+--ren:light-dark(#d4452f,#ff8a72);--robo:light-dark(#0f7d72,#4fd1c0);--mochi:light-dark(#b25d10,#f2a65a);
+--ipa:"Charis SIL","Noto Sans","Lucida Sans Unicode","Arial Unicode MS",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--cheese);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.ipa{font-family:var(--ipa)}
+header.band{background:var(--sky);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:12px;padding:28px 0 22px}
+.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 10px;font-weight:800}
+.hero p{margin:0;font-size:17px;opacity:.95;max-width:30em}
+.hero svg{width:100%;height:auto;max-height:300px}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding-top:18px}.hero svg{max-height:200px;order:-1}}
+main{padding:24px 0 60px}
+h2{font-size:24px;line-height:1.2;margin:34px 0 12px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:0;margin:0;list-style:none}
+.lcard{display:flex;gap:14px;align-items:center;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;min-height:44px}
+.lcard:hover{border-color:var(--sky)}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--cheese);color:var(--cheese-ink);display:grid;place-items:center;font-weight:800;font-size:24px}
+.lcard b{display:block;font-size:18px;line-height:1.3}
+.lcard small{color:var(--soft);display:block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{font-size:13px;background:var(--sky2);border-radius:99px;padding:1px 10px}
+.empty{color:var(--soft)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:700;padding-top:6px}
+.lhead{padding:4px 0 22px}
+.lhead h1{font-size:clamp(28px,5.5vw,44px);line-height:1.08;margin:6px 0 6px;font-weight:800}
+.lhead p{margin:0;opacity:.95}
+.cast{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cast span{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 12px;font-size:14px}
+.cast i{font-style:normal;font-weight:800}
+.panel{background:var(--sky2);border-radius:20px;padding:16px;margin-top:-6px}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.players div{display:grid;gap:4px}
+.players label{font-weight:700;font-size:15px}
+audio{width:100%;height:44px}
+.loading{color:var(--soft);font-size:15px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:2px solid var(--sky);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:0 16px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--sky);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;border-radius:8px}
+.chk input{width:22px;height:22px;accent-color:var(--sky)}
+.ctrls .t{font-size:14px;color:var(--soft)}
+.lines{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.line{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--bg)}
+.line.on{border-color:var(--cheese);background:light-dark(#fff8e1,#2a2410)}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--sky);color:#fff;display:grid;place-items:center}
+.play svg{width:20px;height:20px}
+.who{font-weight:800;font-size:15px}
+.who.ren{color:var(--ren)}.who.robo{color:var(--robo)}.who.mochi{color:var(--mochi)}
+.en{font-size:19px;line-height:1.45;font-weight:700}
+.line .ipa{font-size:18px;color:light-dark(#1b4f8f,#9cc6ff);line-height:1.5}
+.ja{color:var(--soft);font-size:15.5px}
+.hide-en .en,.hide-ipa .line .ipa,.hide-ja .ja{display:none}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.word{display:grid;gap:2px;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:44px}
+.word.on{border-color:var(--cheese);background:light-dark(#fff8e1,#2a2410)}
+.word b{font-size:18px}
+.word .ipa{font-size:18px;color:light-dark(#1b4f8f,#9cc6ff)}
+.word small{font-family:var(--ipa);color:var(--soft);font-size:15px}
+.letter{grid-column:1/-1;font-weight:800;font-size:15px;color:var(--soft);margin-top:6px}
+.points{padding:0;margin:0;list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.points li{counter-increment:p;border-left:6px solid var(--cheese);background:var(--card);border-radius:0 14px 14px 0;padding:12px 14px}
+.points b{display:block;font-size:17px}
+.points b::before{content:counter(p) ". ";color:var(--sky)}
+.points span,.notes span{font-size:15.5px}
+.notes{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:8px}
+.notes li{background:var(--card);border-radius:14px;padding:10px 14px}
+.notes b{display:block}
+.cav{font-size:14px;color:var(--soft);padding-left:1.2em}
+.cav li{margin:4px 0}
+.sub{color:var(--soft);margin:0 0 6px}
+.err{background:light-dark(#fdecea,#3a1612);border-radius:12px;padding:12px 14px}
+footer{color:var(--soft);font-size:13px;padding:24px 0 40px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header class="band"><div class="wrap"><div class="hero"><div><h1>親子の英会話レッスン</h1><p>読み込んでいます…</p></div></div></div></header></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ipa-lessons:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ipa-lessons:'+k,JSON.stringify(v))}catch(e){}}};
+const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
+const HERO=`<svg viewBox="0 0 420 300" role="img" aria-label="黄色いチーズ雲を見上げるネコとカメラロボ">
+<circle cx="350" cy="58" r="26" fill="#fff" opacity=".25"/>
+<g fill="#ffc93c"><circle cx="150" cy="120" r="52"/><circle cx="215" cy="92" r="64"/><circle cx="285" cy="122" r="50"/><rect x="100" y="120" width="235" height="52" rx="26"/></g>
+<g fill="#e9a91c"><circle cx="190" cy="104" r="11"/><circle cx="248" cy="132" r="15"/><circle cx="150" cy="142" r="8"/><circle cx="296" cy="112" r="7"/><circle cx="222" cy="72" r="6"/></g>
+<g fill="#fff" opacity=".9"><circle cx="60" cy="70" r="16"/><circle cx="82" cy="64" r="20"/><circle cx="104" cy="72" r="14"/><rect x="46" y="70" width="70" height="16" rx="8"/></g>
+<rect x="0" y="252" width="420" height="48" fill="#5cc46a"/>
+<g transform="translate(70 186)"><rect x="0" y="16" width="70" height="50" rx="10" fill="#e7edf5"/><rect x="18" y="4" width="26" height="16" rx="4" fill="#e7edf5"/><circle cx="35" cy="41" r="17" fill="#18202e"/><circle cx="35" cy="41" r="9" fill="#4fd1c0"/><circle cx="31" cy="37" r="3" fill="#fff"/><rect x="10" y="66" width="10" height="14" fill="#9aa8ba"/><rect x="50" y="66" width="10" height="14" fill="#9aa8ba"/><circle cx="58" cy="24" r="4" fill="#d4452f"/></g>
+<g transform="translate(270 196)"><path d="M6 20 L14 0 L26 16 L46 16 L58 0 L66 20 Q72 56 36 58 Q0 56 6 20z" fill="#f2f2f2"/><path d="M14 0 L26 16 L18 18z M58 0 L46 16 L54 18z" fill="#f2a65a"/><circle cx="25" cy="32" r="4" fill="#18202e"/><circle cx="47" cy="32" r="4" fill="#18202e"/><path d="M32 40 q4 4 8 0" stroke="#18202e" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 58 q30 4 32-14" stroke="#f2f2f2" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+<g fill="#fff"><path d="M180 222 q8-10 16 0" stroke="#fff" stroke-width="3" fill="none"/><text x="168" y="212" font-size="22" font-family="M PLUS Rounded 1c, sans-serif" font-weight="800" fill="#fff">Cheese!</text></g>
+</svg>`;
+
+let LIST=[],cache={},cur=null,audio=null,stopAt=0,raf=0,activeEl=null,blobs={};
+
+async function getJSON(p){const r=await fetch(p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
+
+function home(){
+  document.title='親子の英会話レッスン';
+  const cards=LIST.length?LIST.map(l=>`<li><a class="lcard" href="#${esc(l.id)}"><span class="num">${esc(l.no)}</span><span><b>${esc(l.title)}</b><small>${esc(l.subtitle)}</small><span class="tags">${(l.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</span></span></a></li>`).join(''):'<li class="empty">まだレッスンがありません。</li>';
+  $('#app').innerHTML=`<header class="band"><div class="wrap"><div class="hero"><div><h1>親子の英会話レッスン</h1><p>会話を聞いて、IPA（発音記号）を見て、まねして言ってみよう。レッスンはここにどんどん増えていきます。</p></div>${HERO}</div></div></header>
+  <main class="wrap"><h2>レッスン一覧</h2><ul class="shelf">${cards}</ul>
+  <h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>まず英語をかくして、音だけで聞いてみる</li><li>IPAを見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
+  <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer>`;
+}
+
+function stop(){if(audio)audio.pause();cancelAnimationFrame(raf);if(activeEl)activeEl.classList.remove('on');activeEl=null}
+function tick(){if(!audio)return;if(audio.currentTime>=stopAt||audio.paused){stop();return}raf=requestAnimationFrame(tick)}
+async function playSeg(kind,i,el){
+  const a=cur?.audio?.[kind];if(!a||!a.segs?.[i])return;
+  const url=blobs[cur.id+'/'+kind];if(!url)return;
+  const same=activeEl===el&&!audio.paused;stop();if(same)return;
+  if(audio.dataset.src!==url){audio.src=url;audio.dataset.src=url}
+  const [s,e]=a.segs[i];stopAt=e;activeEl=el;el.classList.add('on');
+  try{audio.currentTime=s;await audio.play();raf=requestAnimationFrame(tick)}catch(err){stop()}
+}
+
+async function loadAudio(l){
+  const base=LIST.find(x=>x.id===l.id).path;
+  for(const [k,a] of Object.entries(l.audio||{})){
+    const key=l.id+'/'+k;
+    if(!blobs[key]){try{const r=await fetch(base+a.file);if(!r.ok)throw 0;blobs[key]=URL.createObjectURL(await r.blob())}catch(e){blobs[key]=null}}
+    const box=document.getElementById('pl-'+k);if(!box||cur!==l)continue;
+    box.querySelector('.loading')?.remove();
+    if(blobs[key]){const au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=blobs[key];au.addEventListener('play',()=>{stop();document.querySelectorAll('.players audio').forEach(o=>{if(o!==au)o.pause()})});box.append(au)}
+    else{const p=document.createElement('p');p.className='err';p.textContent='音声を読み込めませんでした。';box.append(p)}
+  }
+}
+
+function lessonView(l){
+  cur=l;document.title=l.title+'｜親子の英会話レッスン';
+  const speed=store.get('speed','normal'),show=store.get('show',{en:true,ipa:true,ja:true});
+  const names=Object.fromEntries((l.characters||[]).map(c=>[c.key,c]));
+  const players=Object.entries(l.audio||{}).map(([k,a])=>`<div id="pl-${esc(k)}"><label>${esc(a.label)}</label><span class="loading">音声を読み込み中…</span></div>`).join('');
+  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};return `<li class="line" data-i="${i}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en">${esc(x.en)}</div><div class="ipa">${esc(x.ipa)}</div><div class="ja">${esc(x.ja)}</div></div></li>`}).join('');
+  let last='';const words=(l.words||[]).map((w,i)=>{const L=String(w.w)[0].toUpperCase();const h=L!==last?`<div class="letter">${esc(L)}</div>`:'';last=L;return h+`<button class="word" data-word="${i}" aria-label="${esc(w.w)}を再生"><b lang="en">${esc(w.w)}</b><span class="ipa">${esc(w.ipa)}</span><small>${esc(w.seg)}</small></button>`}).join('');
+  const pts=(l.points||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
+  const notes=(l.notes||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
+  const cav=(l.caveats||[]).map(c=>`<li>${esc(c)}</li>`).join('');
+  $('#app').innerHTML=`<header class="band"><div class="wrap"><a class="back" href="#">← レッスン一覧</a><div class="lhead"><div>レッスン ${esc(l.no)}</div><h1>${esc(l.title)}</h1><p>${esc(l.subtitle)}</p><div class="cast">${(l.characters||[]).map(c=>`<span><i>${esc(c.ja)}</i> ${esc(c.desc)}</span>`).join('')}</div></div></div></header>
+  <main class="wrap">
+  ${players?`<section class="panel"><div class="players">${players}</div></section>`:''}
+  ${lines?`<h2>会話</h2><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p>
+  <div class="ctrls"><span class="t">1行ずつ再生：</span><div class="seg" role="group" aria-label="1行ずつ再生の速さ"><button data-speed="normal" aria-pressed="${speed==='normal'}">ふつう</button><button data-speed="slow" aria-pressed="${speed==='slow'}">ゆっくり</button></div>
+  <span class="t">表示：</span><label class="chk"><input type="checkbox" data-show="en" ${show.en?'checked':''}>英語</label><label class="chk"><input type="checkbox" data-show="ipa" ${show.ipa?'checked':''}>IPA</label><label class="chk"><input type="checkbox" data-show="ja" ${show.ja?'checked':''}>日本語</label></div>
+  <ol class="lines" id="lines">${lines}</ol>`:''}
+  ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語をタップすると音が出ます。</p><div class="words">${words}</div>`:''}
+  ${pts?`<h2>発音のポイント</h2><ol class="points">${pts}</ol>`:''}
+  ${notes?`<h2>${esc(l.notesTitle||'メモ')}</h2><p class="sub">${esc(l.notesLead)}</p><ul class="notes">${notes}</ul>`:''}
+  ${cav?`<h2>正確さについて</h2><ul class="cav">${cav}</ul>`:''}
+  </main><footer class="wrap"><a href="#">← レッスン一覧へもどる</a></footer>`;
+  applyShow();loadAudio(l);window.scrollTo(0,0);
+}
+
+function applyShow(){const s=store.get('show',{en:true,ipa:true,ja:true});const m=$('main');if(!m)return;m.classList.toggle('hide-en',!s.en);m.classList.toggle('hide-ipa',!s.ipa);m.classList.toggle('hide-ja',!s.ja)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-line],[data-word],[data-speed]');if(!b)return;
+  if(b.dataset.speed){store.set('speed',b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  document.querySelectorAll('.players audio').forEach(o=>o.pause());
+  if(b.dataset.line!=null){const i=+b.dataset.line;playSeg(store.get('speed','normal'),i,b.closest('.line'))}
+  else playSeg('words',+b.dataset.word,b);
+});
+document.addEventListener('change',e=>{const k=e.target.dataset?.show;if(!k)return;const s=store.get('show',{en:true,ipa:true,ja:true});s[k]=e.target.checked;store.set('show',s);applyShow()});
+
+async function route(){
+  stop();cur=null;const id=location.hash.slice(1);const item=LIST.find(x=>x.id===id);
+  if(!item){home();return}
+  try{const l=cache[id]||(cache[id]=await getJSON(item.path+'lesson.json'));if(location.hash.slice(1)===id)lessonView(l)}
+  catch(err){$('#app').innerHTML=`<header class="band"><div class="wrap"><a class="back" href="#">← レッスン一覧</a></div></header><main class="wrap"><p class="err">このレッスンを読み込めませんでした。</p></main>`}
+}
+
+(async()=>{
+  audio=new Audio();audio.preload='auto';
+  try{LIST=(await getJSON('lessons/lessons.json')).lessons||[];LIST.sort((a,b)=>a.no-b.no)}catch(e){LIST=[]}
+  addEventListener('hashchange',route);route();
+})();
+}
+</script>
+</body>
+</html>
