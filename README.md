@@ -26,13 +26,13 @@ URL の `#lesson-01` で各レッスンを直接開ける（`#` だけなら本�
    - `characters`: `{key, en, ja, desc}`。`lines[].who` に key を入れる。
    - `audio`: `{normal|slow|words: {file, label, segs:[[開始秒,終了秒],...]}}`。
      `normal` / `slow` の segs は `lines` と同じ数、`words` の segs は `words` と同じ数にする。
-     segs は無音検出で作れる（`ffmpeg -af silencedetect=noise=-40dB:d=0.25`、行の間の長い無音で区切る）。
+     音声は `tools/tts.py`（下）で作ると segs も自動で入る。外で作った音声なら無音検出で作れる（`tools/segs.py`）。
    - `lines`: `{who, en, ipa, ja}` / `words`: `{w, ipa, seg}` / `points`, `notes`: `{t, d}` / `caveats`: 文字列の配列。
    - 文章項目: `title, subtitle, intro, ipaNote, wordsTitle, wordsNote, notesTitle, notesLead`。
 3. `lessons/lessons.json` の `lessons` に `{id, no, title, subtitle, date, path, tags}` を1件足す。
 4. 同じ artifact に publish_files で再公開（mode は patch のまま。新しいファイルと lessons.json だけ送ればよい）。
 
-lesson-01 は `/home/user/tools/build_l1.py`（作業用、残らない）で JSON を作った。区切り秒はスクリプトで出し直せる。
+lesson-01 は最初 `tools/build_l1.py` で JSON を作ったが、その後 `tools/tts.py` で音声と区切りを作り直し、注意書きも直したので、今は lesson.json が正本（build_l1.py を流し直すと古い区切りと注意書きに戻るので使わない）。
 
 ## 公開先
 
@@ -50,6 +50,11 @@ lesson-01 は `/home/user/tools/build_l1.py`（作業用、残らない）で JS
 
 ## tools/
 
+- `tts.py` lesson.json の **ipa 欄から直接** 音声3本（ふつう・ゆっくり・単語）と segs を作る。
+  `KOKORO_DIR=<モデルの場所> python3 tools/tts.py lessons/lesson-XX`。モデル（kokoro-v1.0.onnx / voices-v1.0.bin）は kokoro-onnx の GitHub リリースにある。
+  英文をそのまま読ませると about の ə が [ɐ]、and・can が [æn(d)]・[kæn] と強く読まれるため、IPAから読ませている（12月13日に lesson-01 を作り直し）。
+  アクセントのない ə は Kokoro の弱いシュワ「ᵊ」にしている。声：レン af_bella、ロボ am_michael、モチ af_heart、単語 af_bella。
+- 表示：レッスンページ上部の「英文／日本語訳／発音記号」ボタンで、それぞれ別々にかくせる。かくした所はタップで1つずつ見られる（もう一度タップでかくれる）。設定はその端末に保存。
 - `segs.py` 無音検出で行・単語の区切り秒を出す / `build_l1.py` lesson-01 のJSONを作る / `icon.py` アイコン / `build_offline.py` 1ファイル版
 - GitHub: Solty-lab/eigo-lesson（2026-12-13 作成、非公開）。公開して Pages を main / (root) にすると https://solty-lab.github.io/eigo-lesson/ になる見込み。
 - レッスンを足したら、この置き場にも同じファイルを入れる（claude.ai のページとどちらも更新）。
