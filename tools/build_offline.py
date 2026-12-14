@@ -22,8 +22,16 @@ def img_b64(path):
     return 'data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 
 
-HOWTO = ('文字はぼかしてあります。<b>▶</b>で聞いてから、たしかめたい英文・発音記号・日本語訳を<b>タッチ</b>するとはっきり見えます。'
-         'もう一度タッチでまたぼやけます。名前をタッチすると、その行をまとめて切りかえます。')
+HOWTO = ''   # index.html の HOWTO をそのまま使う（main で読み込む）
+
+
+def span_w(t):
+    return ' '.join(f'<span class="w" data-j="{j}">{e(w)}</span>' for j, w in enumerate(str(t).split(' ')))
+
+
+def span_ipa(t):
+    m = re.match(r'^/(.*)/$', str(t).strip(), re.S)
+    return '/' + span_w(m.group(1)) + '/' if m else span_w(t)
 
 PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>'
 
@@ -42,8 +50,9 @@ def lesson_html(item, l):
         for k, a in au.items():
             src = audio_b64(os.path.join(SITE, item['path'], a['file']))
             segs = json.dumps(a.get('segs', []))
+            wds = json.dumps(a.get('words'))
             out.append(f'<div><label>{e(a.get("label"))}</label><audio controls preload="metadata" data-kind="{e(k)}" '
-                       f'data-segs="{e(segs)}" src="{src}"></audio></div>')
+                       f'data-label="{e(a.get("label"))}" data-segs="{e(segs)}" data-words="{e(wds)}" src="{src}"></audio></div>')
         out.append('</div></section>')
     if l.get('lines'):
         out.append(f'<h2>会話</h2><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>')
@@ -54,7 +63,7 @@ def lesson_html(item, l):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
             out.append(f'<li class="line"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
                        f'<div><div class="who {e(x["who"])}">{i+1}. {e(c["en"])}（{e(c["ja"])}）</div>'
-                       f'<div class="en" lang="en" tabindex="0">{e(x["en"])}</div><div class="ipa" tabindex="0">{e(x["ipa"])}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
+                       f'<div class="en" lang="en" tabindex="0">{span_w(x["en"])}</div><div class="ipa" tabindex="0">{span_ipa(x["ipa"])}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
     if l.get('words'):
         out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p><div class="words">')
@@ -82,6 +91,9 @@ def main():
     idx = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()
     css = re.search(r'<style>(.*?)</style>', idx, re.S).group(1)
     hero = re.search(r'const HERO=`(.*?)`;', idx, re.S).group(1)
+    global HOWTO
+    HOWTO = re.search(r"const HOWTO='(.*?)';", idx, re.S).group(1)
+    follow = re.search(r'/\*FOLLOW\*/(.*?)/\*/FOLLOW\*/', idx, re.S).group(1)
     lst = sorted(json.load(open(os.path.join(SITE, 'lessons/lessons.json'), encoding='utf-8'))['lessons'], key=lambda x: x['no'])
     lessons = [(it, json.load(open(os.path.join(SITE, it['path'], 'lesson.json'), encoding='utf-8'))) for it in lst]
     cards = ''.join(f'<li><a class="lcard" href="#{e(it["id"])}"><span class="num">{e(it["no"])}</span><span><b>{e(it["title"])}</b>'
@@ -103,7 +115,7 @@ def main():
 <h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
 <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer></section>
 {''.join(lesson_html(it, l) for it, l in lessons)}
-<script>{OFFLINE_JS}</script></body></html>'''
+<script>{OFFLINE_JS.replace('/*FOLLOW_HERE*/', follow)}</script></body></html>'''
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, '英会話レッスン.html')
     open(p, 'w', encoding='utf-8').write(doc)
@@ -113,15 +125,18 @@ def main():
 OFFLINE_JS = r'''{
 const st={get(k,d){try{const v=localStorage.getItem('ipa-off:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ipa-off:'+k,JSON.stringify(v))}catch(e){}}};
 const au=new Audio();let stopAt=0,raf=0,on=null;
-function stop(){au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null}
+/*FOLLOW_HERE*/
+const fdc=new Map();
+function flData(a){if(!fdc.has(a))fdc.set(a,{kind:a.dataset.kind,label:a.dataset.label,segs:JSON.parse(a.dataset.segs||'[]'),words:JSON.parse(a.dataset.words||'null')});return fdc.get(a)}
+function stop(){au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null;if(FL.au===au)flEnd()}
 function tick(){if(au.currentTime>=stopAt||au.paused){stop();return}raf=requestAnimationFrame(tick)}
 function cur(){return document.querySelector('.view.cur')}
 async function play(kind,i,el){const v=cur();const p=v&&v.querySelector('audio[data-kind="'+kind+'"]');if(!p)return;
  const segs=JSON.parse(p.dataset.segs||'[]');if(!segs[i])return;const same=on===el&&!au.paused;stop();if(same)return;
  v.querySelectorAll('audio').forEach(a=>a.pause());if(au.src!==p.src)au.src=p.src;stopAt=segs[i][1];on=el;el.classList.add('on');
- try{au.currentTime=segs[i][0];await au.play();raf=requestAnimationFrame(tick)}catch(e){stop()}}
+ try{au.currentTime=segs[i][0];await au.play();raf=requestAnimationFrame(tick);if(kind!=='words')flStart(au,flData(p),v,false,i)}catch(e){stop()}}
 function show(){const sp=st.get('speed','normal');document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.speed===sp))}
-function route(){stop();document.querySelectorAll('audio').forEach(a=>a.pause());const id=location.hash.slice(1);let v=id&&document.getElementById(id);
+function route(){stop();flEnd();document.querySelectorAll('audio').forEach(a=>a.pause());const id=location.hash.slice(1);let v=id&&document.getElementById(id);
  if(!v||!v.classList.contains('view'))v=document.getElementById('home');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('cur',x===v));window.scrollTo(0,0)}
 function toggleLine(li){const t=[...li.querySelectorAll('.en,.ipa,.ja')];const all=t.every(x=>x.classList.contains('clear'));t.forEach(x=>x.classList.toggle('clear',!all))}
 function textTap(ev){const el=ev.target.closest('.line .en,.line .ipa,.line .ja');if(el){el.classList.toggle('clear');return true}

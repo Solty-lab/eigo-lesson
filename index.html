@@ -68,6 +68,7 @@ audio{width:100%;height:44px}
 .ctrls .t{font-size:14px;color:var(--soft)}
 .lines{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .line{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--bg)}
+.line.now{border-color:var(--sky);background:var(--sky2)}
 .line.on{border-color:var(--cheese);background:light-dark(#fff8e1,#2a2410)}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--sky);color:#fff;display:grid;place-items:center}
 .play svg{width:20px;height:20px}
@@ -80,6 +81,17 @@ audio{width:100%;height:44px}
 .line .en,.line .ipa,.line .ja{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px;transition:filter .25s ease,opacity .25s ease}
 html.js .line :is(.en,.ipa,.ja):not(.clear){filter:blur(6px);opacity:.55;-webkit-user-select:none;user-select:none}
 .line .who{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+/* 再生に合わせて、今の行と今の単語を光らせる（ぼかしたままでも光は見えるので、場所だけ分かる） */
+.line .w{border-radius:4px;transition:background-color .15s ease,box-shadow .15s ease}
+.line .w.now{background:var(--cheese);color:var(--cheese-ink);box-shadow:0 0 0 2px var(--cheese)}
+.word.now{border-color:var(--cheese);background:light-dark(#fff8e1,#2a2410)}
+.nowbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);background:var(--sky);color:#fff;border-radius:99px;padding:6px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.nowbar[hidden]{display:none}
+.nowbar button{border:0;border-radius:99px;min-height:44px;min-width:44px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;display:grid;place-items:center;padding:0 14px}
+.nowbar .pp{padding:0;background:#fff;color:var(--sky)}
+.nowbar .pp svg{width:18px;height:18px}
+.nowbar .pos{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+body.fl-on footer{padding-bottom:100px}
 .howto{background:var(--sky2);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:15px}
 .howto b{color:var(--sky)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
@@ -112,6 +124,8 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px;border-top:1px solid
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ipa-lessons:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ipa-lessons:'+k,JSON.stringify(v))}catch(e){}}};
+const spanW=t=>String(t??'').split(' ').map((w,j)=>`<span class="w" data-j="${j}">${esc(w)}</span>`).join(' ');
+const spanIPA=t=>{const m=String(t??'').trim().match(/^\/(.*)\/$/s);return m?'/'+spanW(m[1])+'/':spanW(t)};
 const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
 const HERO=`<svg viewBox="0 0 420 300" role="img" aria-label="黄色いチーズ雲を見上げるネコとカメラロボ">
 <circle cx="350" cy="58" r="26" fill="#fff" opacity=".25"/>
@@ -137,7 +151,7 @@ function home(){
   <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer>`;
 }
 
-function stop(){if(audio)audio.pause();cancelAnimationFrame(raf);if(activeEl)activeEl.classList.remove('on');activeEl=null}
+function stop(){if(audio)audio.pause();cancelAnimationFrame(raf);if(activeEl)activeEl.classList.remove('on');activeEl=null;if(FL.au&&FL.au===audio)flEnd()}
 function tick(){if(!audio)return;if(audio.currentTime>=stopAt||audio.paused){stop();return}raf=requestAnimationFrame(tick)}
 async function playSeg(kind,i,el){
   const a=cur?.audio?.[kind];if(!a||!a.segs?.[i])return;
@@ -145,7 +159,7 @@ async function playSeg(kind,i,el){
   const same=activeEl===el&&!audio.paused;stop();if(same)return;
   if(audio.dataset.src!==url){audio.src=url;audio.dataset.src=url}
   const [s,e]=a.segs[i];stopAt=e;activeEl=el;el.classList.add('on');
-  try{audio.currentTime=s;await audio.play();raf=requestAnimationFrame(tick)}catch(err){stop()}
+  try{audio.currentTime=s;await audio.play();raf=requestAnimationFrame(tick);if(kind!=='words')flStart(audio,{kind,segs:a.segs,words:a.words},document,false,i)}catch(err){stop()}
 }
 
 async function loadAudio(l){
@@ -155,7 +169,7 @@ async function loadAudio(l){
     if(!blobs[key]){try{const r=await fetch(base+a.file);if(!r.ok)throw 0;blobs[key]=URL.createObjectURL(await r.blob())}catch(e){blobs[key]=null}}
     const box=document.getElementById('pl-'+k);if(!box||cur!==l)continue;
     box.querySelector('.loading')?.remove();
-    if(blobs[key]){const au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=blobs[key];au.addEventListener('play',()=>{stop();document.querySelectorAll('.players audio').forEach(o=>{if(o!==au)o.pause()})});box.append(au)}
+    if(blobs[key]){const au=document.createElement('audio');au.dataset.kind=k;au.controls=true;au.preload='metadata';au.src=blobs[key];au.addEventListener('play',()=>{stop();document.querySelectorAll('.players audio').forEach(o=>{if(o!==au)o.pause()})});box.append(au)}
     else{const p=document.createElement('p');p.className='err';p.textContent='音声を読み込めませんでした。';box.append(p)}
   }
 }
@@ -165,7 +179,7 @@ function lessonView(l){
   const speed=store.get('speed','normal');
   const names=Object.fromEntries((l.characters||[]).map(c=>[c.key,c]));
   const players=Object.entries(l.audio||{}).map(([k,a])=>`<div id="pl-${esc(k)}"><label>${esc(a.label)}</label><span class="loading">音声を読み込み中…</span></div>`).join('');
-  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};return `<li class="line" data-i="${i}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${esc(x.en)}</div><div class="ipa" tabindex="0">${esc(x.ipa)}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
+  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};return `<li class="line" data-i="${i}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${spanW(x.en)}</div><div class="ipa" tabindex="0">${spanIPA(x.ipa)}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
   let last='';const words=(l.words||[]).map((w,i)=>{const L=String(w.w)[0].toUpperCase();const h=L!==last?`<div class="letter">${esc(L)}</div>`:'';last=L;return h+`<button class="word" data-word="${i}" aria-label="${esc(w.w)}を再生"><b lang="en">${esc(w.w)}</b><span class="ipa">${esc(w.ipa)}</span><small>${esc(w.seg)}</small></button>`}).join('');
   const pts=(l.points||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
   const notes=(l.notes||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
@@ -186,8 +200,51 @@ function lessonView(l){
   loadAudio(l);window.scrollTo(0,0);
 }
 
+/*FOLLOW*/
+// 通しで聞いているとき（上の再生ボタン）、今読んでいる行・単語を光らせて、その行が画面の中ほどに来るように送る。
+// 指で画面を動かしたら8秒は送らない（下のバーの「今の場所へ」ですぐもどる）。1行ずつ再生のときは、その行の単語だけ光る。
+const FPLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
+const FPAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z" fill="currentColor"/></svg>';
+const FL={au:null,d:null,root:document,full:false,only:-1,li:-1,wi:-1,raf:0,hold:0,bar:null};
+function flBar(){if(FL.bar)return FL.bar;const b=document.createElement('div');b.className='nowbar';b.hidden=true;
+ b.innerHTML='<button type="button" class="pp" aria-label="一時停止"></button><span class="pos"></span><button type="button" class="go" hidden>今の場所へ</button><button type="button" class="x" aria-label="再生をやめる">✕</button>';
+ b.querySelector('.pp').addEventListener('click',()=>{const a=FL.au;if(!a)return;if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}else a.pause()});
+ b.querySelector('.go').addEventListener('click',()=>{FL.hold=0;flScroll(true)});
+ b.querySelector('.x').addEventListener('click',()=>{const a=FL.au;flEnd();if(a)a.pause()});
+ document.body.append(b);return FL.bar=b}
+function flGo(show){if(FL.bar)FL.bar.querySelector('.go').hidden=!show}
+function flUI(){const b=FL.bar;if(!b||!FL.full||!FL.au)return;const p=b.querySelector('.pp'),pz=FL.au.paused;
+ if(p.dataset.st!==String(pz)){p.dataset.st=String(pz);p.innerHTML=pz?FPLAY:FPAUSE;p.setAttribute('aria-label',pz?'つづきを再生':'一時停止')}
+ const n=(FL.d.segs||[]).length,t=(FL.d.label||'')+(FL.li>=0?'　'+(FL.li+1)+' / '+n:'');const s=b.querySelector('.pos');if(s.textContent!==t)s.textContent=t}
+function flClear(){FL.root.querySelectorAll('.line.now,.w.now,.word.now').forEach(x=>x.classList.remove('now'));FL.li=-1;FL.wi=-1}
+function flEnd(){cancelAnimationFrame(FL.raf);if(FL.au)flClear();FL.au=null;FL.d=null;FL.full=false;if(FL.bar)FL.bar.hidden=true;document.body.classList.remove('fl-on')}
+function flStart(au,d,root,full,only){cancelAnimationFrame(FL.raf);if(FL.au)flClear();
+ FL.au=au;FL.d=d;FL.root=root||document;FL.full=!!full;FL.only=only==null?-1:only;FL.li=-1;FL.wi=-1;FL.hold=0;
+ if(full){flBar().hidden=false;flGo(false);document.body.classList.add('fl-on')}else{if(FL.bar)FL.bar.hidden=true;document.body.classList.remove('fl-on')}
+ flLoop()}
+function flLoop(){const a=FL.au;if(!a||!FL.d)return;flAt(a.currentTime);flUI();if(!a.paused)FL.raf=requestAnimationFrame(flLoop)}
+function flEl(){return FL.d&&FL.d.kind==='words'?FL.root.querySelectorAll('.words .word')[FL.li]:FL.root.querySelectorAll('.lines .line')[FL.li]}
+function flScroll(force){if(!FL.full)return;if(!force&&Date.now()<FL.hold)return;const el=flEl();if(!el)return;flGo(false);
+ el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function flAt(t){const s=FL.d.segs||[];let i=-1;
+ if(FL.only>=0)i=FL.only;else for(let k=0;k<s.length;k++){if(s[k][0]<=t)i=k;else break}
+ if(i!==FL.li){const old=flEl();if(old)old.classList.remove('now');FL.root.querySelectorAll('.w.now').forEach(x=>x.classList.remove('now'));
+  FL.li=i;FL.wi=-1;const el=flEl();if(el){el.classList.add('now');flScroll()}}
+ if(FL.d.kind==='words'||i<0)return;
+ let j=-1;const w=FL.d.words&&FL.d.words[i];if(w&&t<=s[i][1])for(let k=0;k<w.length;k++){if(w[k]<=t)j=k;else break}
+ if(j!==FL.wi){FL.root.querySelectorAll('.w.now').forEach(x=>x.classList.remove('now'));FL.wi=j;const el=flEl();if(el&&j>=0)el.querySelectorAll('.w[data-j="'+j+'"]').forEach(x=>x.classList.add('now'))}}
+function flHold(){if(FL.full&&FL.au&&!FL.au.paused){FL.hold=Date.now()+8000;flGo(true)}}
+addEventListener('touchmove',flHold,{passive:true});addEventListener('wheel',flHold,{passive:true});
+addEventListener('keydown',e=>{if(/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key))flHold()});
+document.addEventListener('play',e=>{const a=e.target;if(a.tagName!=='AUDIO'||!a.dataset.kind)return;const d=flData(a);if(d)flStart(a,d,a.closest('.view')||document,true)},true);
+document.addEventListener('pause',e=>{if(e.target===FL.au){cancelAnimationFrame(FL.raf);flUI()}},true);
+document.addEventListener('ended',e=>{if(e.target===FL.au&&FL.full)flEnd()},true);
+document.addEventListener('seeked',e=>{if(e.target===FL.au&&FL.au.paused){flAt(FL.au.currentTime);flUI()}},true);
+/*/FOLLOW*/
+const flData=a=>{const x=cur&&cur.audio&&cur.audio[a.dataset.kind];return x?{kind:a.dataset.kind,segs:x.segs,words:x.words,label:x.label}:null};
+
 // 文は最初ぼかしておき、触った所だけ見せる（ボタンは使わない）。名前を触るとその行の3つをまとめて切りかえ。
-const HOWTO='文字はぼかしてあります。<b>▶</b>で聞いてから、たしかめたい英文・発音記号・日本語訳を<b>タッチ</b>するとはっきり見えます。もう一度タッチでまたぼやけます。名前をタッチすると、その行をまとめて切りかえます。';
+const HOWTO='文字はぼかしてあります。<b>▶</b>で聞いてから、たしかめたい英文・発音記号・日本語訳を<b>タッチ</b>するとはっきり見えます。もう一度タッチでまたぼやけます。名前をタッチすると、その行をまとめて切りかえます。上の再生ボタンで会話を通して聞くと、今読んでいる行と単語が光り、画面も自動で進みます（ぼかしたままでも光ります）。';
 function toggleText(el){el.classList.toggle('clear')}
 function toggleLine(li){const t=[...li.querySelectorAll('.en,.ipa,.ja')];const all=t.every(x=>x.classList.contains('clear'));t.forEach(x=>x.classList.toggle('clear',!all))}
 function textTap(e){const el=e.target.closest('.line .en,.line .ipa,.line .ja');if(el){toggleText(el);return true}
@@ -204,7 +261,7 @@ document.addEventListener('click',e=>{
 });
 
 async function route(){
-  stop();cur=null;const id=location.hash.slice(1);const item=LIST.find(x=>x.id===id);
+  stop();flEnd();cur=null;const id=location.hash.slice(1);const item=LIST.find(x=>x.id===id);
   if(!item){home();return}
   try{const l=cache[id]||(cache[id]=await getJSON(item.path+'lesson.json'));if(location.hash.slice(1)===id)lessonView(l)}
   catch(err){$('#app').innerHTML=`<header class="band"><div class="wrap"><a class="back" href="#">← レッスン一覧</a></div></header><main class="wrap"><p class="err">このレッスンを読み込めませんでした。</p></main>`}
