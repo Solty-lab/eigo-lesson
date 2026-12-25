@@ -22,6 +22,7 @@ def img_b64(path):
     return 'data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 
 
+PRNOTE = ''
 HOWTO = ''   # index.html の HOWTO をそのまま使う（main で読み込む）
 
 
@@ -58,10 +59,13 @@ def lesson_html(item, l):
         out.append(f'<h2>会話</h2><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>')
         out.append('<div class="ctrls js-only"><span class="t">1行ずつ再生：</span><div class="seg" role="group">'
                    '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div>'
+                   '<div class="ctrls practice js-only"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>'
+                   + ''.join(f'<button class="pbtn" data-practice="role" data-role="{e(c["key"])}" aria-pressed="false">{e(c["ja"])}役</button>' for c in l.get('characters', []))
+                   + f'</div><p class="sub js-only">{PRNOTE}</p>'
                    f'<p class="howto js-only">{HOWTO}</p><ol class="lines">')
         for i, x in enumerate(l['lines']):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
-            out.append(f'<li class="line"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
+            out.append(f'<li class="line" data-who="{e(x["who"])}"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
                        f'<div><div class="who {e(x["who"])}">{i+1}. {e(c["en"])}（{e(c["ja"])}）</div>'
                        f'<div class="en" lang="en" tabindex="0">{span_w(x["en"])}</div><div class="ipa" tabindex="0">{span_ipa(x["ipa"])}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
@@ -93,6 +97,8 @@ def main():
     hero = re.search(r'const HERO=`(.*?)`;', idx, re.S).group(1)
     global HOWTO
     HOWTO = re.search(r"const HOWTO='(.*?)';", idx, re.S).group(1)
+    global PRNOTE
+    PRNOTE = re.search(r"const PRNOTE='(.*?)';", idx, re.S).group(1)
     follow = re.search(r'/\*FOLLOW\*/(.*?)/\*/FOLLOW\*/', idx, re.S).group(1)
     lst = sorted(json.load(open(os.path.join(SITE, 'lessons/lessons.json'), encoding='utf-8'))['lessons'], key=lambda x: x['no'])
     lessons = [(it, json.load(open(os.path.join(SITE, it['path'], 'lesson.json'), encoding='utf-8'))) for it in lst]
@@ -100,7 +106,7 @@ def main():
                     f'<small>{e(it.get("subtitle"))}</small><span class="tags">{"".join(f"<span>{e(t)}</span>" for t in it.get("tags", []))}</span></span></a></li>'
                     for it in lst)
     icon = img_b64(os.path.join(SITE, 'icon-180.png'))
-    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
+    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}.js .sub.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
     doc = f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>えいごレッスン</title>
@@ -112,7 +118,7 @@ def main():
 <section class="view" id="home"><header class="band"><div class="wrap"><div class="hero"><div><h1>親子の英会話レッスン</h1>
 <p>会話を聞いて、IPA（発音記号）を見て、まねして言ってみよう。</p></div>{hero}</div></div></header>
 <main class="wrap"><h2>レッスン一覧</h2><ul class="shelf">{cards}</ul>
-<h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
+<h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>「まねっこ」や「〇〇役」で、親子で役を分けて言ってみる</li></ol></main>
 <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer></section>
 {''.join(lesson_html(it, l) for it, l in lessons)}
 <script>{OFFLINE_JS.replace('/*FOLLOW_HERE*/', follow)}</script></body></html>'''
@@ -128,7 +134,9 @@ const au=new Audio();let stopAt=0,raf=0,on=null;
 /*FOLLOW_HERE*/
 const fdc=new Map();
 function flData(a){if(!fdc.has(a))fdc.set(a,{kind:a.dataset.kind,label:a.dataset.label,segs:JSON.parse(a.dataset.segs||'[]'),words:JSON.parse(a.dataset.words||'null')});return fdc.get(a)}
-function stop(){au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null;if(FL.au===au)flEnd()}
+const prAudio=()=>au,prKind=()=>st.get('speed','normal'),prBefore=()=>stop();
+function prData(k,root){const p=root.querySelector('audio[data-kind="'+k+'"]');if(!p)return null;const d=flData(p);return{src:p.src,segs:d.segs,words:d.words}}
+function stop(){if(PR.on)prStop();au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null;if(FL.au===au)flEnd()}
 function tick(){if(au.currentTime>=stopAt||au.paused){stop();return}raf=requestAnimationFrame(tick)}
 function cur(){return document.querySelector('.view.cur')}
 async function play(kind,i,el){const v=cur();const p=v&&v.querySelector('audio[data-kind="'+kind+'"]');if(!p)return;

@@ -92,6 +92,16 @@ html.js .line :is(.en,.ipa,.ja):not(.clear){filter:blur(6px);opacity:.55;-webkit
 .nowbar .pp svg{width:18px;height:18px}
 .nowbar .pos{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 body.fl-on footer{padding-bottom:100px}
+/* れんしゅう：まねっこ（聞いたあと自分で言う間）と、役になりきる（その役のセリフは自分で言う） */
+.practice{margin-top:8px}
+.pbtn{border:2px solid var(--sky);background:transparent;border-radius:99px;min-height:42px;padding:0 14px;font-weight:700}
+.pbtn[aria-pressed=true]{background:var(--sky);color:#fff}
+.line{position:relative}
+.line.turn{border-color:var(--cheese);border-style:dashed;background:light-dark(#fff8e1,#2a2410)}
+.line.turn::before{content:attr(data-turn);position:absolute;top:-12px;right:12px;background:var(--cheese);color:var(--cheese-ink);font-weight:800;font-size:13px;line-height:1.6;border-radius:99px;padding:0 10px}
+.line.turn::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:4px;border-radius:2px;background:var(--cheese);transform-origin:left;animation:prw var(--wait,3s) linear forwards}
+.line.turn.hold::after{animation-play-state:paused}
+@keyframes prw{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .howto{background:var(--sky2);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:15px}
 .howto b{color:var(--sky)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
@@ -147,11 +157,11 @@ function home(){
   const cards=LIST.length?LIST.map(l=>`<li><a class="lcard" href="#${esc(l.id)}"><span class="num">${esc(l.no)}</span><span><b>${esc(l.title)}</b><small>${esc(l.subtitle)}</small><span class="tags">${(l.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</span></span></a></li>`).join(''):'<li class="empty">まだレッスンがありません。</li>';
   $('#app').innerHTML=`<header class="band"><div class="wrap"><div class="hero"><div><h1>親子の英会話レッスン</h1><p>会話を聞いて、IPA（発音記号）を見て、まねして言ってみよう。レッスンはここにどんどん増えていきます。</p></div>${HERO}</div></div></header>
   <main class="wrap"><h2>レッスン一覧</h2><ul class="shelf">${cards}</ul>
-  <h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>親子で役を分けて読む</li></ol></main>
+  <h2>使い方</h2><ol class="sub"><li>レッスンを選ぶ</li><li>文字はぼかしてあるので、まず▶で音だけを聞く</li><li>聞き取れたか、英文・発音記号・日本語訳をタッチして1つずつたしかめる</li><li>発音記号を見ながら、1行ずつまねして言う</li><li>「まねっこ」や「〇〇役」で、親子で役を分けて言ってみる</li></ol></main>
   <footer class="wrap">発音記号はアメリカ英語。音声は機械の合成音です。</footer>`;
 }
 
-function stop(){if(audio)audio.pause();cancelAnimationFrame(raf);if(activeEl)activeEl.classList.remove('on');activeEl=null;if(FL.au&&FL.au===audio)flEnd()}
+function stop(){if(PR.on)prStop();if(audio)audio.pause();cancelAnimationFrame(raf);if(activeEl)activeEl.classList.remove('on');activeEl=null;if(FL.au&&FL.au===audio)flEnd()}
 function tick(){if(!audio)return;if(audio.currentTime>=stopAt||audio.paused){stop();return}raf=requestAnimationFrame(tick)}
 async function playSeg(kind,i,el){
   const a=cur?.audio?.[kind];if(!a||!a.segs?.[i])return;
@@ -179,7 +189,7 @@ function lessonView(l){
   const speed=store.get('speed','normal');
   const names=Object.fromEntries((l.characters||[]).map(c=>[c.key,c]));
   const players=Object.entries(l.audio||{}).map(([k,a])=>`<div id="pl-${esc(k)}"><label>${esc(a.label)}</label><span class="loading">音声を読み込み中…</span></div>`).join('');
-  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};return `<li class="line" data-i="${i}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${spanW(x.en)}</div><div class="ipa" tabindex="0">${spanIPA(x.ipa)}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
+  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};return `<li class="line" data-i="${i}" data-who="${esc(x.who)}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${spanW(x.en)}</div><div class="ipa" tabindex="0">${spanIPA(x.ipa)}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
   let last='';const words=(l.words||[]).map((w,i)=>{const L=String(w.w)[0].toUpperCase();const h=L!==last?`<div class="letter">${esc(L)}</div>`:'';last=L;return h+`<button class="word" data-word="${i}" aria-label="${esc(w.w)}を再生"><b lang="en">${esc(w.w)}</b><span class="ipa">${esc(w.ipa)}</span><small>${esc(w.seg)}</small></button>`}).join('');
   const pts=(l.points||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
   const notes=(l.notes||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
@@ -190,6 +200,8 @@ function lessonView(l){
   ${lines?`<h2>会話</h2><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p>
   <div class="ctrls"><span class="t">1行ずつ再生：</span><div class="seg" role="group" aria-label="1行ずつ再生の速さ"><button data-speed="normal" aria-pressed="${speed==='normal'}">ふつう</button><button data-speed="slow" aria-pressed="${speed==='slow'}">ゆっくり</button></div>
   </div>
+  <div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>${(l.characters||[]).map(c=>`<button class="pbtn" data-practice="role" data-role="${esc(c.key)}" aria-pressed="false">${esc(c.ja)}役</button>`).join('')}</div>
+  <p class="sub">${PRNOTE}</p>
   <p class="howto">${HOWTO}</p>
   <ol class="lines" id="lines">${lines}</ol>`:''}
   ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語のカードをタップすると音が出ます。</p><div class="words">${words}</div>`:''}
@@ -208,12 +220,12 @@ const FPAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zM
 const FL={au:null,d:null,root:document,full:false,only:-1,li:-1,wi:-1,raf:0,hold:0,bar:null};
 function flBar(){if(FL.bar)return FL.bar;const b=document.createElement('div');b.className='nowbar';b.hidden=true;
  b.innerHTML='<button type="button" class="pp" aria-label="一時停止"></button><span class="pos"></span><button type="button" class="go" hidden>今の場所へ</button><button type="button" class="x" aria-label="再生をやめる">✕</button>';
- b.querySelector('.pp').addEventListener('click',()=>{const a=FL.au;if(!a)return;if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}else a.pause()});
+ b.querySelector('.pp').addEventListener('click',()=>{if(PR.on){prToggle();return}const a=FL.au;if(!a)return;if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}else a.pause()});
  b.querySelector('.go').addEventListener('click',()=>{FL.hold=0;flScroll(true)});
- b.querySelector('.x').addEventListener('click',()=>{const a=FL.au;flEnd();if(a)a.pause()});
+ b.querySelector('.x').addEventListener('click',()=>{if(PR.on){prStop();return}const a=FL.au;flEnd();if(a)a.pause()});
  document.body.append(b);return FL.bar=b}
 function flGo(show){if(FL.bar)FL.bar.querySelector('.go').hidden=!show}
-function flUI(){const b=FL.bar;if(!b||!FL.full||!FL.au)return;const p=b.querySelector('.pp'),pz=FL.au.paused;
+function flUI(){const b=FL.bar;if(!b||!FL.full||!FL.au)return;const p=b.querySelector('.pp'),pz=PR.on?PR.paused:FL.au.paused;
  if(p.dataset.st!==String(pz)){p.dataset.st=String(pz);p.innerHTML=pz?FPLAY:FPAUSE;p.setAttribute('aria-label',pz?'つづきを再生':'一時停止')}
  const n=(FL.d.segs||[]).length,t=(FL.d.label||'')+(FL.li>=0?'　'+(FL.li+1)+' / '+n:'');const s=b.querySelector('.pos');if(s.textContent!==t)s.textContent=t}
 function flClear(){FL.root.querySelectorAll('.line.now,.w.now,.word.now').forEach(x=>x.classList.remove('now'));FL.li=-1;FL.wi=-1}
@@ -240,7 +252,50 @@ document.addEventListener('play',e=>{const a=e.target;if(a.tagName!=='AUDIO'||!a
 document.addEventListener('pause',e=>{if(e.target===FL.au){cancelAnimationFrame(FL.raf);flUI()}},true);
 document.addEventListener('ended',e=>{if(e.target===FL.au&&FL.full)flEnd()},true);
 document.addEventListener('seeked',e=>{if(e.target===FL.au&&FL.au.paused){flAt(FL.au.currentTime);flUI()}},true);
+// れんしゅう。まねっこ＝1行鳴らすごとに、まねして言う時間（その行の長さの1.2倍＋1秒）をとる。
+// ○○役＝その役のセリフは鳴らさず「あなたの番」にして、言う時間（長さの1.3倍＋1.2秒）をとる。ほかの役は鳴らす。
+// 速さは「1行ずつ再生」のふつう・ゆっくりに合わせる。下のバーで一時停止・やめる。
+const PR={on:false};
+function prSet(li,txt,sec){(PR.root||document).querySelectorAll('.line.turn').forEach(x=>x.classList.remove('turn','hold'));
+ if(li&&txt){li.dataset.turn=txt;li.style.setProperty('--wait',sec.toFixed(2)+'s');void li.offsetWidth;li.classList.add('turn')}}
+function prShow(i,label){const au=prAudio();flStart(au,{kind:PR.kind,segs:PR.d.segs,words:PR.d.words,label},PR.root,true,i);
+ PR.root.querySelectorAll('.w.now').forEach(x=>x.classList.remove('now'))}
+function prStart(mode,role,label,root){const kind=prKind(),d=prData(kind,root);if(!d||!d.src||!d.segs)return;
+ prBefore();root.querySelectorAll('audio').forEach(a=>a.pause());
+ Object.assign(PR,{on:true,mode,role,label,root,d,kind,lines:[...root.querySelectorAll('.lines .line')],i:-1,paused:false,phase:'',timer:0,raf:0});
+ root.querySelectorAll('[data-practice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.practice===mode&&(b.dataset.role||'')===role)));
+ prNext()}
+function prNext(){if(!PR.on)return;PR.i++;if(PR.i>=PR.lines.length||!PR.d.segs[PR.i]){prStop();return}
+ const i=PR.i,li=PR.lines[i],[s,e]=PR.d.segs[i],len=e-s,au=prAudio();
+ if(PR.mode==='role'&&li.dataset.who===PR.role){prShow(i,'あなたの番');prWait(len*1.3+1.2,'あなたの番');return}
+ prShow(i,PR.label);
+ if(au.getAttribute('src')!==PR.d.src){au.src=PR.d.src;au.dataset.src=PR.d.src}
+ PR.phase='play';PR.end=e;try{au.currentTime=s}catch(_){}
+ const p=au.play();if(p&&p.catch)p.catch(()=>prStop());
+ cancelAnimationFrame(PR.raf);PR.raf=requestAnimationFrame(prTick)}
+function prTick(){if(!PR.on||PR.paused||PR.phase!=='play')return;const au=prAudio();
+ if(FL.au===au){flAt(au.currentTime);flUI()}
+ if(au.currentTime>=PR.end){au.pause();PR.root.querySelectorAll('.w.now').forEach(x=>x.classList.remove('now'));
+  const len=PR.d.segs[PR.i][1]-PR.d.segs[PR.i][0];
+  if(PR.mode==='mimic')prWait(len*1.2+1.0,'まねしてみよう');else prWait(0.35,'');return}
+ PR.raf=requestAnimationFrame(prTick)}
+function prWait(sec,txt){PR.phase='wait';const li=PR.lines[PR.i];if(txt)prSet(li,txt,sec);
+ if(FL.d){FL.d.label=txt||PR.label;flUI()}PR.left=sec*1000;PR.t0=Date.now();
+ PR.timer=setTimeout(()=>{prSet(null);prNext()},PR.left)}
+function prToggle(){if(!PR.on)return;PR.paused=!PR.paused;const au=prAudio(),li=PR.lines[PR.i];
+ if(PR.phase==='play'){if(PR.paused)au.pause();else{const p=au.play();if(p&&p.catch)p.catch(()=>{});PR.raf=requestAnimationFrame(prTick)}}
+ else if(PR.phase==='wait'){if(PR.paused){clearTimeout(PR.timer);PR.left-=Date.now()-PR.t0;if(li)li.classList.add('hold')}
+  else{PR.t0=Date.now();if(li)li.classList.remove('hold');PR.timer=setTimeout(()=>{prSet(null);prNext()},Math.max(0,PR.left))}}
+ flUI()}
+function prStop(){if(!PR.on)return;PR.on=false;clearTimeout(PR.timer);cancelAnimationFrame(PR.raf);const au=prAudio();au.pause();prSet(null);
+ PR.root.querySelectorAll('[data-practice]').forEach(b=>b.setAttribute('aria-pressed','false'));if(FL.au===au)flEnd()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-practice]');if(!b)return;
+ if(PR.on&&b.getAttribute('aria-pressed')==='true'){prStop();return}
+ prStart(b.dataset.practice,b.dataset.role||'',b.textContent.trim(),b.closest('.view')||document)});
 /*/FOLLOW*/
+const prAudio=()=>audio,prKind=()=>store.get('speed','normal'),prBefore=()=>stop();
+const prData=k=>{const x=cur&&cur.audio&&cur.audio[k];return x?{src:blobs[cur.id+'/'+k],segs:x.segs,words:x.words}:null};
+const PRNOTE='まねっこ：1行聞くごとに、まねして言う時間があります。〇〇役：その役のセリフは音が出ないので、自分で言います（ほかの役は音が出ます）。速さは「ふつう・ゆっくり」に合わせます。';
 const flData=a=>{const x=cur&&cur.audio&&cur.audio[a.dataset.kind];return x?{kind:a.dataset.kind,segs:x.segs,words:x.words,label:x.label}:null};
 
 // 文は最初ぼかしておき、触った所だけ見せる（ボタンは使わない）。名前を触るとその行の3つをまとめて切りかえ。
