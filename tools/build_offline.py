@@ -23,11 +23,21 @@ def img_b64(path):
 
 
 PRNOTE = ''
+HOWTO2 = ''
+PAIRNOTE = ''
 HOWTO = ''   # index.html の HOWTO をそのまま使う（main で読み込む）
 
 
 def span_w(t):
     return ' '.join(f'<span class="w" data-j="{j}">{e(w)}</span>' for j, w in enumerate(str(t).split(' ')))
+
+
+def span_ln(en, ipa):
+    iw = re.sub(r'^/|/$', '', str(ipa).strip()).split(' ')
+    cls = lambda j: '' if j >= len(iw) else (' st' if 'ˈ' in iw[j] else ' wk')
+    enh = ' '.join(f'<span class="w{cls(j)}" data-j="{j}">{e(w)}</span>' for j, w in enumerate(str(en).split(' ')))
+    iph = '/' + ' '.join(f'<span class="w{cls(j)}" data-j="{j}">{e(w)}</span>' for j, w in enumerate(iw)) + '/'
+    return enh, iph
 
 
 def span_ipa(t):
@@ -49,25 +59,31 @@ def lesson_html(item, l):
     if au:
         out.append('<section class="panel"><div class="players">')
         for k, a in au.items():
+            if a.get('hidden'):
+                continue
             src = audio_b64(os.path.join(SITE, item['path'], a['file']))
             segs = json.dumps(a.get('segs', []))
             wds = json.dumps(a.get('words'))
             out.append(f'<div><label>{e(a.get("label"))}</label><audio controls preload="metadata" data-kind="{e(k)}" '
                        f'data-label="{e(a.get("label"))}" data-segs="{e(segs)}" data-words="{e(wds)}" src="{src}"></audio></div>')
         out.append('</div></section>')
+        for k, a in au.items():   # 画面に出さない音声（くらべっこ）
+            if a.get('hidden'):
+                out.append(f'<audio hidden preload="metadata" data-kind="{e(k)}" data-segs="{e(json.dumps(a.get("segs", [])))}" src="{audio_b64(os.path.join(SITE, item["path"], a["file"]))}"></audio>')
     if l.get('lines'):
-        out.append(f'<h2>会話</h2><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>')
+        out.append(f'<h2>会話</h2><p class="howto js-only">{HOWTO}</p>')
         out.append('<div class="ctrls js-only"><span class="t">1行ずつ再生：</span><div class="seg" role="group">'
                    '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div>'
                    '<div class="ctrls practice js-only"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>'
                    + ''.join(f'<button class="pbtn" data-practice="role" data-role="{e(c["key"])}" aria-pressed="false">{e(c["ja"])}役</button>' for c in l.get('characters', []))
-                   + f'</div><p class="sub js-only">{PRNOTE}</p>'
-                   f'<p class="howto js-only">{HOWTO}</p><ol class="lines">')
+                   + '</div><details class="tips"><summary>使い方とメモ</summary>'
+                   f'<p class="sub js-only">{HOWTO2}</p><p class="sub js-only">{PRNOTE}</p><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>'
+                   '<p class="sub">大きい字は強く、小さい字は弱く読む語です。</p></details><ol class="lines">')
         for i, x in enumerate(l['lines']):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
             out.append(f'<li class="line" data-who="{e(x["who"])}"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
                        f'<div><div class="who {e(x["who"])}">{i+1}. {e(c["en"])}（{e(c["ja"])}）</div>'
-                       f'<div class="en" lang="en" tabindex="0">{span_w(x["en"])}</div><div class="ipa" tabindex="0">{span_ipa(x["ipa"])}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
+                       f'<div class="en" lang="en" tabindex="0">{span_ln(x["en"], x["ipa"])[0]}</div><div class="ipa" tabindex="0">{span_ln(x["en"], x["ipa"])[1]}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
     if l.get('words'):
         out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p><div class="words">')
@@ -79,14 +95,39 @@ def lesson_html(item, l):
                 last = L
             out.append(f'<button class="word" data-word="{i}" aria-label="{e(w["w"])}を再生"><b lang="en">{e(w["w"])}</b><span class="ipa">{e(w["ipa"])}</span><small>{e(w.get("seg"))}</small></button>')
         out.append('</div>')
+    if l.get('pairs'):
+        def pc(p, k, side):
+            x = p[side]
+            ip = (e(x['pre']) + '<mark>' + e(x['hit']) + '</mark>' + e(x['post'])) if x.get('hit') else e(x['ipa'].strip('/'))
+            return (f'<button class="pc" data-pr="{k}" data-side="{side}" aria-label="{e(x["w"])}（{e(x["ja"])}）を再生"><span class="pic" aria-hidden="true">{e(x["pic"])}</span>'
+                    f'<b lang="en">{e(x["w"])}</b><span class="ipa">/{ip}/</span><small>{e(x["ja"])}</small></button>')
+        out.append(f'<h2>くらべっこ</h2><p class="sub">{PAIRNOTE}</p><div class="pairs">' + ''.join(
+            f'<div class="pair" data-p="{k}"><div class="ph">{e(p["s"])}</div>{pc(p, k, "a")}<button class="pq" data-q="{k}" aria-label="どっちかな（どちらかが流れます）">？</button>{pc(p, k, "b")}<p class="tip">{e(p["tip"])}</p></div>'
+            for k, p in enumerate(l['pairs'])) + '</div>')
+    if l.get('symbols'):
+        out.append(f'<h2>音のかたち</h2><p class="sub">{e(l.get("symbolsNote"))}</p>')
+        last = ''
+        for y in l['symbols']:
+            if y['g'] != last:
+                out.append(('</div></div>' if last else '') + f'<div class="symg"><h3>{e(y["g"])}</h3><div class="syms">')
+                last = y['g']
+            ex = y.get('ex', [])
+            att = lambda x: f'data-word="{x["w"]}"' if 'w' in x else f'data-lw="{x["line"]},{x["j"]}"'
+            vb = f'<span class="vb">{"声" if y["m"]["v"] else "息"}</span>' if y.get('m', {}).get('v') is not None else ''
+            chips = ''.join(f'<button class="exw" {att(x)}><b lang="en">{e(x["en"])}</b> <span class="ipa">/{e(x["pre"])}<mark>{e(x["hit"])}</mark>{e(x["post"])}/</span></button>' for x in ex)
+            out.append(f'<div class="sym c-{e(y.get("c", "cs"))}"><button class="symb" {att(ex[0]) if ex else ""} aria-label="{e(y["s"])} の例 {e(ex[0]["en"]) if ex else ""} を再生">'
+                       f'<span class="mouth" data-m="{e(json.dumps(y.get("m", {}), ensure_ascii=False))}"></span><span class="ipa sy">{e(y["s"])}</span></button>'
+                       f'<div><p class="hint">{vb}{e(y["hint"])}</p><div class="ex">{chips}</div></div></div>')
+        if last:
+            out.append('</div></div>')
     if l.get('points'):
-        out.append('<h2>発音のポイント</h2><ol class="points">' + ''.join(
-            f'<li><b>{e(p["t"])}</b><span>{e(p["d"])}</span></li>' for p in l['points']) + '</ol>')
+        out.append('<details class="more"><summary>発音のポイント（くわしい説明）</summary><ol class="points">' + ''.join(
+            f'<li><b>{e(p["t"])}</b><span>{e(p["d"])}</span></li>' for p in l['points']) + '</ol></details>')
     if l.get('notes'):
-        out.append(f'<h2>{e(l.get("notesTitle", "メモ"))}</h2><p class="sub">{e(l.get("notesLead"))}</p><ul class="notes">' + ''.join(
-            f'<li><b>{e(p["t"])}</b><span>{e(p["d"])}</span></li>' for p in l['notes']) + '</ul>')
+        out.append(f'<details class="more"><summary>{e(l.get("notesTitle", "メモ"))}</summary><p class="sub">{e(l.get("notesLead"))}</p><ul class="notes">' + ''.join(
+            f'<li><b>{e(p["t"])}</b><span>{e(p["d"])}</span></li>' for p in l['notes']) + '</ul></details>')
     if l.get('caveats'):
-        out.append('<h2>正確さについて</h2><ul class="cav">' + ''.join(f'<li>{e(c)}</li>' for c in l['caveats']) + '</ul>')
+        out.append('<details class="more"><summary>正確さについて</summary><ul class="cav">' + ''.join(f'<li>{e(c)}</li>' for c in l['caveats']) + '</ul></details>')
     out.append('</main><footer class="wrap"><a href="#home">← レッスン一覧へもどる</a></footer></section>')
     return ''.join(out)
 
@@ -97,8 +138,10 @@ def main():
     hero = re.search(r'const HERO=`(.*?)`;', idx, re.S).group(1)
     global HOWTO
     HOWTO = re.search(r"const HOWTO='(.*?)';", idx, re.S).group(1)
-    global PRNOTE
+    global PRNOTE, HOWTO2, PAIRNOTE
     PRNOTE = re.search(r"const PRNOTE='(.*?)';", idx, re.S).group(1)
+    HOWTO2 = re.search(r"const HOWTO2='(.*?)';", idx, re.S).group(1)
+    PAIRNOTE = re.search(r"const PAIRNOTE='(.*?)';", idx, re.S).group(1)
     follow = re.search(r'/\*FOLLOW\*/(.*?)/\*/FOLLOW\*/', idx, re.S).group(1)
     lst = sorted(json.load(open(os.path.join(SITE, 'lessons/lessons.json'), encoding='utf-8'))['lessons'], key=lambda x: x['no'])
     lessons = [(it, json.load(open(os.path.join(SITE, it['path'], 'lesson.json'), encoding='utf-8'))) for it in lst]
@@ -136,7 +179,7 @@ const fdc=new Map();
 function flData(a){if(!fdc.has(a))fdc.set(a,{kind:a.dataset.kind,label:a.dataset.label,segs:JSON.parse(a.dataset.segs||'[]'),words:JSON.parse(a.dataset.words||'null')});return fdc.get(a)}
 const prAudio=()=>au,prKind=()=>st.get('speed','normal'),prBefore=()=>stop();
 function prData(k,root){const p=root.querySelector('audio[data-kind="'+k+'"]');if(!p)return null;const d=flData(p);return{src:p.src,segs:d.segs,words:d.words}}
-function stop(){if(PR.on)prStop();au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null;if(FL.au===au)flEnd()}
+function stop(){if(PR.on)prStop();rgStop();au.pause();cancelAnimationFrame(raf);if(on)on.classList.remove('on');on=null;if(FL.au===au)flEnd()}
 function tick(){if(au.currentTime>=stopAt||au.paused){stop();return}raf=requestAnimationFrame(tick)}
 function cur(){return document.querySelector('.view.cur')}
 async function play(kind,i,el){const v=cur();const p=v&&v.querySelector('audio[data-kind="'+kind+'"]');if(!p)return;
@@ -154,7 +197,7 @@ document.addEventListener('click',ev=>{if(textTap(ev))return;const b=ev.target.c
  if(b.dataset.speed){st.set('speed',b.dataset.speed);show();return}
  if(b.dataset.line!=null)play(st.get('speed','normal'),+b.dataset.line,b.closest('.line'));else play('words',+b.dataset.word,b)});
 document.addEventListener('play',ev=>{if(ev.target.tagName==='AUDIO'){stop();document.querySelectorAll('audio').forEach(a=>{if(a!==ev.target)a.pause()})}},true);
-addEventListener('hashchange',route);show();route();
+addEventListener('hashchange',route);fillMouths(document);show();route();
 }'''
 
 if __name__ == '__main__':
