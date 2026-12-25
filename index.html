@@ -195,7 +195,7 @@ const HERO=`<svg viewBox="0 0 420 300" role="img" aria-label="黄色いチーズ
 
 let LIST=[],cache={},cur=null,audio=null,stopAt=0,raf=0,activeEl=null,blobs={};
 
-async function getJSON(p){const r=await fetch(p);if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
+async function getJSON(p){const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
 
 function home(){
   document.title='親子の英会話レッスン';
