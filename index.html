@@ -371,19 +371,21 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
  const pr=t.closest('[data-pr]');if(pr){pairTap(pr,root);return}
  const q=t.closest('[data-q]');if(q){pairQuiz(q,root)}});
 // 口の絵（前から見た口）。母音は開き・横の広さ・丸めから描く。
-function mShape(cx,cy,sc,m){const r=m.r?1:0,rx=(12+m.w*6)*(r?0.6:1)*sc,ry=(2.5+m.o*4.2)*sc,sw=(r?6.5:4)*sc;
+function mShape(cx,cy,sc,m){const r=m.r?1:0,rx=(14+m.w*7)*(r?0.72:1)*sc,ry=(3.5+m.o*4.6)*sc,sw=(r?7:4.5)*sc;
  let g=`<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#5b1d2b" stroke="#e8737f" stroke-width="${sw.toFixed(1)}"/>`;
  if(m.o>=0.8&&!r)g+=`<rect x="${(cx-rx*0.55).toFixed(1)}" y="${(cy-ry+sw*0.35).toFixed(1)}" width="${(rx*1.1).toFixed(1)}" height="${Math.min(3.5*sc,ry*0.45).toFixed(1)}" rx="1" fill="#fff"/>`;
  if(m.o>=1.2)g+=`<ellipse cx="${cx}" cy="${(cy+ry*0.5).toFixed(1)}" rx="${(rx*0.55).toFixed(1)}" ry="${(ry*0.32).toFixed(1)}" fill="#f19aa6"/>`;
  return g}
 function mouthSVG(m){let g='';const k=m&&m.k;
  if(k==='v')g=mShape(42,28,1,m);
- else if(k==='d')g=mShape(19,28,.62,m.a)+'<path d="M35 28h12m-4-4 4 4-4 4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+mShape(65,28,.62,m.b);
+ else if(k==='d')g=mShape(20,28,.68,m.a)+'<path d="M37 28h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+mShape(64,28,.68,m.b);
  else if(k==='lips')g='<path d="M16 28Q42 17 68 28Q42 39 16 28Z" fill="#e8737f"/><path d="M19 28Q42 25 65 28" stroke="#5b1d2b" stroke-width="2.2" fill="none"/>';
  else if(k==='teeth')g='<ellipse cx="42" cy="27" rx="21" ry="8" fill="#5b1d2b"/><path d="M19 25Q42 15 65 25" stroke="#e8737f" stroke-width="5" fill="none"/><path d="M19 32Q42 42 65 32" stroke="#e8737f" stroke-width="8" fill="none"/><rect x="31" y="22" width="22" height="11" rx="2" fill="#fff"/>';
  else if(k==='tongue')g='<ellipse cx="42" cy="28" rx="20" ry="10" fill="#5b1d2b" stroke="#e8737f" stroke-width="4"/><rect x="31" y="19.5" width="22" height="5.5" rx="1.5" fill="#fff"/><ellipse cx="42" cy="28.5" rx="12" ry="4.5" fill="#f19aa6"/><rect x="32" y="32" width="20" height="5" rx="1.5" fill="#fff"/>';
  else if(k==='round')g='<ellipse cx="42" cy="28" rx="9" ry="7.5" fill="#5b1d2b" stroke="#e8737f" stroke-width="7"/>';
- else if(k==='open')g='<ellipse cx="42" cy="28" rx="18" ry="6.5" fill="#5b1d2b" stroke="#e8737f" stroke-width="4"/><rect x="31" y="22.8" width="22" height="3.2" rx="1" fill="#fff"/>';
+ else if(k==='tip')g='<ellipse cx="42" cy="28" rx="20" ry="9" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="20.5" width="24" height="3.6" rx="1" fill="#fff"/><path d="M28 36Q34 24.5 42 24.5Q50 24.5 56 36Z" fill="#f19aa6"/>';
+ else if(k==='back')g='<ellipse cx="42" cy="28" rx="20" ry="10" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="19.5" width="24" height="3.6" rx="1" fill="#fff"/><ellipse cx="42" cy="34" rx="12" ry="3.5" fill="#f19aa6"/>';
+ else if(k==='open')g='<ellipse cx="42" cy="28" rx="20" ry="8" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="21.5" width="24" height="3.6" rx="1" fill="#fff"/>';
  return '<svg viewBox="0 0 84 56" aria-hidden="true">'+g+'</svg>'}
 function fillMouths(root){root.querySelectorAll('.mouth[data-m]').forEach(x=>{try{x.innerHTML=mouthSVG(JSON.parse(x.dataset.m))}catch(_){}x.removeAttribute('data-m')})}
 /*/FOLLOW*/
