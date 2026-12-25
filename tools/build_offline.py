@@ -32,10 +32,26 @@ def span_w(t):
     return ' '.join(f'<span class="w" data-j="{j}">{e(w)}</span>' for j, w in enumerate(str(t).split(' ')))
 
 
-def span_ln(en, ipa):
+def cs_word(w, f):
+    m = re.match(r'^([("“]*)(.*?)([,.!?:;…"”)]*)$', w)
+    pre, core, post = m.groups() if m else ('', w, '')
+    if not core:
+        return e(w)
+    if len(core) == 1:
+        z = core
+        Z = f'<span class="ff" title="軽い「ラ」">{e(z)}</span>' if 'fl' in f else f'<span class="fx" title="止めるだけ">{e(z)}</span>' if 'el' in f else e(z)
+        return e(pre) + (f'<span class="fa">{Z}</span>' if 'as' in f else Z) + e(post)
+    a, mid, z = core[0], core[1:-1], core[-1]
+    A = f'<span class="fa">{e(a)}</span>' if 'as' in f else e(a)
+    Z = f'<span class="ff" title="軽い「ラ」">{e(z)}</span>' if 'fl' in f else f'<span class="fx" title="止めるだけ">{e(z)}</span>' if 'el' in f else e(z)
+    return e(pre) + A + e(mid) + Z + e(post)
+
+
+def span_ln(en, ipa, cs=None):
     iw = re.sub(r'^/|/$', '', str(ipa).strip()).split(' ')
     cls = lambda j: '' if j >= len(iw) else (' st' if 'ˈ' in iw[j] else ' wk')
-    enh = ' '.join(f'<span class="w{cls(j)}" data-j="{j}">{e(w)}</span>' for j, w in enumerate(str(en).split(' ')))
+    fl = lambda j: (cs[j] if cs and j < len(cs) else '').split()
+    enh = ' '.join(f'<span class="w{cls(j)}{" lk" if "lk" in fl(j) else ""}{" br" if "br" in fl(j) else ""}" data-j="{j}">{cs_word(w, fl(j))}</span>' for j, w in enumerate(str(en).split(' ')))
     iph = '/' + ' '.join(f'<span class="w{cls(j)}" data-j="{j}">{e(w)}</span>' for j, w in enumerate(iw)) + '/'
     return enh, iph
 
@@ -76,18 +92,18 @@ def lesson_html(item, l):
                    '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div>'
                    '<div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>'
                    + ''.join(f'<button class="pbtn" data-practice="role" data-role="{e(c["key"])}" aria-pressed="false">{e(c["ja"])}役</button>' for c in l.get('characters', []))
-                   + f'</div></section><p class="howto js-only">{HOWTO}</p><details class="tips"><summary>使い方・メモ・再生バー</summary>'
+                   + f'</div></section><p class="howto js-only">{HOWTO}</p>' + (f'<p class="legend">{e(l["csNote"])}</p>' if l.get('csNote') else '') + '<details class="tips"><summary>使い方・メモ・再生バー</summary>'
                    f'<p class="sub js-only">{HOWTO2}</p><p class="sub js-only">{PRNOTE}</p><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>'
                    '<p class="sub">大きい字は強く、小さい字は弱く読む語です。</p>'
                    + (f'<p class="sub">とちゅうから聞きたいときは、この再生バーを使えます。</p>{pl}' if pl else '') + '</details><ol class="lines">')
-    elif pl:
-        out.append(f'<section class="panel">{pl}</section>')
         for i, x in enumerate(l['lines']):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
             out.append(f'<li class="line" data-who="{e(x["who"])}"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
                        f'<div><div class="who {e(x["who"])}">{i+1}. {e(c["en"])}（{e(c["ja"])}）</div>'
-                       f'<div class="en" lang="en" tabindex="0">{span_ln(x["en"], x["ipa"])[0]}</div><div class="ipa" tabindex="0">{span_ln(x["en"], x["ipa"])[1]}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
+                       f'<div class="en" lang="en" tabindex="0">{span_ln(x["en"], x["ipa"], x.get("cs"))[0]}</div><div class="ipa" tabindex="0">{span_ln(x["en"], x["ipa"], x.get("cs"))[1]}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
+    elif pl:
+        out.append(f'<section class="panel">{pl}</section>')
     if l.get('words'):
         out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p>'
                    + ('<button class="midplay js-only" data-allw data-label="48語を順に聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span> <span class="tx">48語を順に聞く</span></button>' if au.get('words') else '')

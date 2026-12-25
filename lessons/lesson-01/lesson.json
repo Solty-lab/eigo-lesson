@@ -959,121 +959,374 @@
    "who": "ren",
    "en": "Robo, come here! I woke up early, before dawn, because I had an exciting dream.",
    "ipa": "/ˈroʊboʊ, ˈkʌm ˈhɪr! aɪ ˈwoʊk ˈʌp ˈɜːrli, bɪˈfɔːr ˈdɔːn, bɪˈkɔːz aɪ ˈhæd ən ɪkˈsaɪtɪŋ ˈdriːm./",
-   "ja": "ロボ、来て！夜明け前に早起きしちゃった。ワクワクする夢を見たから。"
+   "ja": "ロボ、来て！夜明け前に早起きしちゃった。ワクワクする夢を見たから。",
+   "cs": [
+    "br",
+    "as",
+    "br",
+    "",
+    "lk",
+    "lk",
+    "br",
+    "",
+    "br",
+    "lk",
+    "",
+    "lk",
+    "lk",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Beep! May I ask a question? What was the dream about?",
    "ipa": "/ˈbiːp! meɪ aɪ ˈæsk ə ˈkwestʃən? ˈwʌt wəz ðə ˈdriːm əˈbaʊt?/",
-   "ja": "ピッ！質問してもいいですか？どんな夢でしたか？"
+   "ja": "ピッ！質問してもいいですか？どんな夢でしたか？",
+   "cs": [
+    "br el",
+    "",
+    "",
+    "lk",
+    "",
+    "as br",
+    "el",
+    "",
+    "",
+    "lk",
+    "br el"
+   ]
   },
   {
    "who": "ren",
    "en": "I was a fish in a red coat. I could fly fast around the Earth!",
    "ipa": "/aɪ wəz ə ˈfɪʃ ɪn ə ˈred ˈkoʊt. aɪ kəd ˈflaɪ ˈfæst əˈraʊnd ði ˈɜːrθ!/",
-   "ja": "赤いコートを着た魚になってたの。地球のまわりを速く飛べたんだ！"
+   "ja": "赤いコートを着た魚になってたの。地球のまわりを速く飛べたんだ！",
+   "cs": [
+    "",
+    "lk",
+    "",
+    "lk",
+    "lk",
+    "",
+    "el",
+    "as br el",
+    "",
+    "el",
+    "",
+    "lk",
+    "el",
+    "",
+    "br"
+   ]
   },
   {
    "who": "mochi",
    "en": "A fish? Meow! I always believe in fish.",
    "ipa": "/ə ˈfɪʃ? miˈaʊ! aɪ ˈɔːlweɪz bɪˈliːv ɪn ˈfɪʃ./",
-   "ja": "魚？ニャー！いつだって魚を信じてるニャ。"
+   "ja": "魚？ニャー！いつだって魚を信じてるニャ。",
+   "cs": [
+    "",
+    "br",
+    "br",
+    "",
+    "",
+    "lk",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Beep. I can't find any fish. I can only find a carrot and a cookie.",
    "ipa": "/ˈbiːp. aɪ ˈkænt ˈfaɪnd ˈeni ˈfɪʃ. aɪ kən ˈoʊnli ˈfaɪnd ə ˈkærət ən ə ˈkʊki./",
-   "ja": "ピッ。魚は見つかりません。見つかるのはニンジンとクッキーだけです。"
+   "ja": "ピッ。魚は見つかりません。見つかるのはニンジンとクッキーだけです。",
+   "cs": [
+    "br el",
+    "",
+    "as el",
+    "lk",
+    "",
+    "br",
+    "",
+    "lk",
+    "",
+    "lk",
+    "",
+    "as lk fl",
+    "lk",
+    "",
+    "as br"
+   ]
   },
   {
    "who": "ren",
    "en": "Don't touch my cookie! It is my power for drawing.",
    "ipa": "/ˈdoʊnt ˈtʌtʃ maɪ ˈkʊki! ɪt ɪz maɪ ˈpaʊər fər ˈdrɔːɪŋ./",
-   "ja": "クッキーにさわらないで！お絵かきのパワーなんだから。"
+   "ja": "クッキーにさわらないで！お絵かきのパワーなんだから。",
+   "cs": [
+    "el",
+    "as",
+    "",
+    "as br",
+    "lk fl",
+    "",
+    "",
+    "as",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "I am a camera. I do not eat. Say \"Cheese!\"",
    "ipa": "/aɪ əm ə ˈkæmərə. aɪ duː ˈnɑːt ˈiːt. ˈseɪ ˈtʃiːz!/",
-   "ja": "わたしはカメラです。食べません。はい、「チーズ！」"
+   "ja": "わたしはカメラです。食べません。はい、「チーズ！」",
+   "cs": [
+    "",
+    "lk",
+    "",
+    "as br",
+    "",
+    "",
+    "lk fl",
+    "br el",
+    "",
+    "as br"
+   ]
   },
   {
    "who": "mochi",
    "en": "Cheese? Where? I feel hungry. My plate is empty!",
    "ipa": "/ˈtʃiːz? ˈwer? aɪ ˈfiːl ˈhʌŋɡri. maɪ ˈpleɪt ɪz ˈempti!/",
-   "ja": "チーズ？どこ？おなかすいたニャ。お皿がからっぽ！"
+   "ja": "チーズ？どこ？おなかすいたニャ。お皿がからっぽ！",
+   "cs": [
+    "as br",
+    "br",
+    "",
+    "",
+    "br",
+    "",
+    "as lk fl",
+    "lk",
+    "br"
+   ]
   },
   {
    "who": "ren",
    "en": "Okay, let's begin our adventure! We will find fruit, flowers, and fish.",
    "ipa": "/oʊˈkeɪ, ˈlets bɪˈɡɪn aʊər ədˈventʃər! wi wɪl ˈfaɪnd ˈfruːt, ˈflaʊərz, ən ˈfɪʃ./",
-   "ja": "よし、冒険を始めよう！果物と花と魚を見つけるぞ。"
+   "ja": "よし、冒険を始めよう！果物と花と魚を見つけるぞ。",
+   "cs": [
+    "br",
+    "",
+    "lk",
+    "lk",
+    "br",
+    "",
+    "",
+    "el",
+    "br el",
+    "br",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Question. Is fish free? Or is fish expensive?",
    "ipa": "/ˈkwestʃən. ɪz ˈfɪʃ ˈfriː? ɔːr ɪz ˈfɪʃ ɪkˈspensɪv?/",
-   "ja": "質問。魚はタダですか？それとも高いですか？"
+   "ja": "質問。魚はタダですか？それとも高いですか？",
+   "cs": [
+    "as br",
+    "",
+    "",
+    "br",
+    "lk",
+    "",
+    "lk",
+    "br"
+   ]
   },
   {
    "who": "mochi",
    "en": "Fish is free for me, because I am very cute.",
    "ipa": "/ˈfɪʃ ɪz ˈfriː fər ˈmiː, bɪˈkɔːz aɪ əm ˈveri ˈkjuːt./",
-   "ja": "魚はモチにはタダだニャ。だって、とってもかわいいから。"
+   "ja": "魚はモチにはタダだニャ。だって、とってもかわいいから。",
+   "cs": [
+    "lk",
+    "",
+    "",
+    "",
+    "br",
+    "lk",
+    "",
+    "",
+    "",
+    "as br el"
+   ]
   },
   {
    "who": "ren",
    "en": "Look! That cloud is a different color. It is yellow!",
    "ipa": "/ˈlʊk! ðæt ˈklaʊd ɪz ə ˈdɪfərənt ˈkʌlər. ɪt ɪz ˈjeloʊ!/",
-   "ja": "見て！あの雲、ちがう色だよ。黄色い！"
+   "ja": "見て！あの雲、ちがう色だよ。黄色い！",
+   "cs": [
+    "br el",
+    "el",
+    "as lk",
+    "lk",
+    "",
+    "el",
+    "as br",
+    "lk fl",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Checking... I decide: it is a cheese cloud.",
    "ipa": "/ˈtʃekɪŋ... aɪ dɪˈsaɪd: ɪt ɪz ə ˈtʃiːz ˈklaʊd./",
-   "ja": "確認中…決定しました。あれはチーズ雲です。"
+   "ja": "確認中…決定しました。あれはチーズ雲です。",
+   "cs": [
+    "as br",
+    "",
+    "br el",
+    "lk fl",
+    "lk",
+    "",
+    "as",
+    "as br el"
+   ]
   },
   {
    "who": "mochi",
    "en": "What a delight! Can I eat it?",
    "ipa": "/ˈwʌt ə dɪˈlaɪt! kən aɪ ˈiːt ɪt?/",
-   "ja": "なんてうれしい！食べていい？"
+   "ja": "なんてうれしい！食べていい？",
+   "cs": [
+    "lk fl",
+    "",
+    "br el",
+    "lk",
+    "",
+    "lk fl",
+    "br el"
+   ]
   },
   {
    "who": "ren",
    "en": "No, you can't. But I can draw it. I have drawing ability!",
    "ipa": "/ˈnoʊ, ju ˈkænt. bət aɪ kən ˈdrɔː ɪt. aɪ ˈhæv ˈdrɔːɪŋ əˈbɪləti!/",
-   "ja": "だめ！でも描くことはできる。絵の才能があるんだから！"
+   "ja": "だめ！でも描くことはできる。絵の才能があるんだから！",
+   "cs": [
+    "br",
+    "",
+    "as br el",
+    "lk fl",
+    "",
+    "",
+    "",
+    "br el",
+    "",
+    "",
+    "lk",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Answer accepted. Your picture is dynamic. It will dazzle the world!",
    "ipa": "/ˈænsər əkˈseptɪd. jʊr ˈpɪktʃər ɪz daɪˈnæmɪk. ɪt wɪl ˈdæzəl ðə ˈwɜːrld!/",
-   "ja": "答えを受け付けました。あなたの絵は力強い。世界をあっと言わせるでしょう！"
+   "ja": "答えを受け付けました。あなたの絵は力強い。世界をあっと言わせるでしょう！",
+   "cs": [
+    "lk",
+    "br el",
+    "",
+    "as lk",
+    "",
+    "br el",
+    "el",
+    "",
+    "",
+    "",
+    "br el"
+   ]
   },
   {
    "who": "mochi",
    "en": "Then draw eight fish for me. It is my destiny.",
    "ipa": "/ˈðen ˈdrɔː ˈeɪt ˈfɪʃ fər ˈmiː. ɪt ɪz maɪ ˈdestəni./",
-   "ja": "じゃあ魚を8匹描いてニャ。それがモチの運命ニャ。"
+   "ja": "じゃあ魚を8匹描いてニャ。それがモチの運命ニャ。",
+   "cs": [
+    "",
+    "",
+    "el",
+    "",
+    "",
+    "br",
+    "lk fl",
+    "",
+    "",
+    "br"
+   ]
   },
   {
    "who": "ren",
    "en": "That's easy! This is so much fun. Let's be friends forever!",
    "ipa": "/ˈðæts ˈiːzi! ˈðɪs ɪz ˈsoʊ ˈmʌtʃ ˈfʌn. ˈlets bi ˈfrendz fərˈevər!/",
-   "ja": "かんたん！すっごく楽しい。ずっと友だちでいよう！"
+   "ja": "かんたん！すっごく楽しい。ずっと友だちでいよう！",
+   "cs": [
+    "lk",
+    "br",
+    "lk",
+    "",
+    "",
+    "",
+    "br",
+    "",
+    "",
+    "",
+    "br"
+   ]
   },
   {
    "who": "robo",
    "en": "Mission achieved! We will become the best team. Beep beep!",
    "ipa": "/ˈmɪʃən əˈtʃiːvd! wi wɪl bɪˈkʌm ðə ˈbest ˈtiːm. ˈbiːp ˈbiːp!/",
-   "ja": "ミッション達成！最高のチームになります。ピッピッ！"
+   "ja": "ミッション達成！最高のチームになります。ピッピッ！",
+   "cs": [
+    "lk",
+    "br el",
+    "",
+    "",
+    "",
+    "",
+    "el",
+    "as br",
+    "el",
+    "br el"
+   ]
   },
   {
    "who": "mochi",
    "en": "Good. Now I will enjoy my nap by the window. Zzz...",
    "ipa": "/ˈɡʊd. ˈnaʊ aɪ wɪl ɪnˈdʒɔɪ maɪ ˈnæp baɪ ðə ˈwɪndoʊ. (zzz…)/",
-   "ja": "よろしい。じゃ、窓のそばでお昼寝を楽しむニャ。グー…"
+   "ja": "よろしい。じゃ、窓のそばでお昼寝を楽しむニャ。グー…",
+   "cs": [
+    "br el",
+    "",
+    "",
+    "lk",
+    "",
+    "",
+    "el",
+    "",
+    "",
+    "br",
+    "br"
+   ]
   }
  ],
  "wordsTitle": "ノートの48語",
@@ -3414,5 +3667,6 @@
     "post": "ɪŋk"
    }
   }
- ]
+ ],
+ "csNote": "‿ つなげる　薄い字 止めるだけ（はっきり出さない）　緑の波線 軽い「ラ」　ʰ 息が先、声はあと　∨ 息つぎ（そこまでは息を吐き続ける）"
 }

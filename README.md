@@ -81,5 +81,7 @@ lesson-01 は最初 `tools/build_l1.py` で JSON を作ったが、その後 `to
     横から見た口の絵（sideSVG、舌の形は TG の5点）で、意識する所を青い丸、声をオレンジのギザギザ、息の量を点線の太さで示す。
     唇をはっきり動かすのは w だけとして描く（p b m は軽く閉じる、f v は下くちびるがふれるだけ）。r は舌の奥（根もと）をのどへ寄せる形（bunched）。
 - `segs.py` 無音検出で行・単語の区切り秒を出す / `build_l1.py` lesson-01 のJSONを作る / `icon.py` アイコン / `build_offline.py` 1ファイル版
+  - 会話の中での出し方の印（12月25日の希望：リンキング・消える音・吐き続ける息・遅らせる息）：`tools/connected.py` が lines[].cs を発音記号から作る。
+    英文の上に ‿（つなぐ）・薄い字（止めるだけ）・緑の波線（軽い「ラ」）・ʰ（息が先、声はあと）・∨（息つぎ。そこまでは吐き続ける）。行の上に凡例 csNote。
 - GitHub: Solty-lab/eigo-lesson（2026-12-13 作成、非公開）。公開して Pages を main / (root) にすると https://solty-lab.github.io/eigo-lesson/ になる見込み。
 - レッスンを足したら、この置き場にも同じファイルを入れる（claude.ai のページとどちらも更新）。

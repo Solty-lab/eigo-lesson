@@ -122,6 +122,14 @@ details.tips .players{margin-top:8px}
 /* リズム：強く読む語は大きく、弱く読む語は小さく（ぼかしたままでも形で分かる） */
 .line .w.wk{font-size:.8em;opacity:.72}
 .line .en .w.st{font-size:1.05em}
+/* 会話の中での出し方の印 */
+.line .en .w{position:relative}
+.line .en .w.lk::after{content:"‿";position:absolute;right:-.62em;bottom:-.55em;color:#1f86d6;font-weight:800;font-size:1.05em;pointer-events:none}
+.line .en .w.br::after{content:"∨";margin-left:.15em;color:#1f86d6;font-size:.7em;vertical-align:super;font-weight:800}
+.line .en .fx{opacity:.38;text-decoration:underline dotted}
+.line .en .ff{color:#1f9a5e;text-decoration:underline wavy #1f9a5e;text-underline-offset:3px}
+.line .en .fa::after{content:"ʰ";color:#1f86d6;font-size:.7em;vertical-align:super;font-weight:800}
+.legend{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
 /* 音のかたち：口の絵・色は音のなかま */
 :root{--vf:#e9731c;--vc:#8a63d2;--vb:#1f86d6;--vd:#1f9a5e;--cs:#5b7086}
 .c-vf{--fam:var(--vf)}.c-vc{--fam:var(--vc)}.c-vb{--fam:var(--vb)}.c-vd{--fam:var(--vd)}.c-cs{--fam:var(--cs)}
@@ -190,8 +198,14 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ipa-lessons:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ipa-lessons:'+k,JSON.stringify(v))}catch(e){}}};
 const spanW=t=>String(t??'').split(' ').map((w,j)=>`<span class="w" data-j="${j}">${esc(w)}</span>`).join(' ');
-const spanLn=(en,ipa)=>{const iw=String(ipa??'').trim().replace(/^\/|\/$/g,'').split(' ');const cls=j=>iw[j]==null?'':(/ˈ/.test(iw[j])?' st':' wk');
-  const enH=String(en??'').split(' ').map((w,j)=>`<span class="w${cls(j)}" data-j="${j}">${esc(w)}</span>`).join(' ');
+// 英文の語に、リズム（強い語・弱い語）と、会話での出し方の印（つなぐ・止めるだけ・軽いラ・息が先・息つぎ）をつける
+const csWord=(w,f)=>{const m=String(w).match(/^([("“]*)(.*?)([,.!?:;…"”)]*)$/)||['',"",w,""];let core=m[2];if(!core)return esc(w);
+  let a=core[0],mid=core.slice(1,-1),z=core.length>1?core.slice(-1):'';if(core.length===1){a='';mid='';z=core}
+  const A=f.includes('as')&&a?`<span class="fa">${esc(a)}</span>`:esc(a);
+  const Z=z?(f.includes('fl')?`<span class="ff" title="軽い「ラ」">${esc(z)}</span>`:f.includes('el')?`<span class="fx" title="止めるだけ">${esc(z)}</span>`:esc(z)):'';
+  const A2=core.length===1&&f.includes('as')?`<span class="fa">${Z}</span>`:A+esc(mid)+Z;return esc(m[1])+(core.length===1?A2:A2)+esc(m[3])};
+const spanLn=(en,ipa,cs)=>{const iw=String(ipa??'').trim().replace(/^\/|\/$/g,'').split(' ');const cls=j=>iw[j]==null?'':(/ˈ/.test(iw[j])?' st':' wk');const fl=j=>(cs&&cs[j]||'').split(' ').filter(Boolean);
+  const enH=String(en??'').split(' ').map((w,j)=>{const f=fl(j);return `<span class="w${cls(j)}${f.includes('lk')?' lk':''}${f.includes('br')?' br':''}" data-j="${j}">${csWord(w,f)}</span>`}).join(' ');
   const ipH='/'+iw.map((w,j)=>`<span class="w${cls(j)}" data-j="${j}">${esc(w)}</span>`).join(' ')+'/';return [enH,ipH]};
 const spanIPA=t=>{const m=String(t??'').trim().match(/^\/(.*)\/$/s);return m?'/'+spanW(m[1])+'/':spanW(t)};
 const PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
@@ -248,7 +262,7 @@ function lessonView(l){
   const speed=store.get('speed','normal');
   const names=Object.fromEntries((l.characters||[]).map(c=>[c.key,c]));
   const players=Object.entries(l.audio||{}).filter(([k,a])=>!a.hidden).map(([k,a])=>`<div id="pl-${esc(k)}"><label>${esc(a.label)}</label><span class="loading">音声を読み込み中…</span></div>`).join('');
-  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};const sp=spanLn(x.en,x.ipa);return `<li class="line" data-i="${i}" data-who="${esc(x.who)}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${sp[0]}</div><div class="ipa" tabindex="0">${sp[1]}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
+  const lines=(l.lines||[]).map((x,i)=>{const c=names[x.who]||{en:x.who,ja:''};const sp=spanLn(x.en,x.ipa,x.cs);return `<li class="line" data-i="${i}" data-who="${esc(x.who)}"><button class="play" data-line="${i}" aria-label="${i+1}行目を再生">${PLAY}</button><div><div class="who ${esc(x.who)}">${i+1}. ${esc(c.en)}（${esc(c.ja)}）</div><div class="en" lang="en" tabindex="0">${sp[0]}</div><div class="ipa" tabindex="0">${sp[1]}</div><div class="ja" tabindex="0">${esc(x.ja)}</div></div></li>`}).join('');
   let last='';const words=(l.words||[]).map((w,i)=>{const L=String(w.w)[0].toUpperCase();const h=L!==last?`<div class="letter">${esc(L)}</div>`:'';last=L;return h+`<button class="word" data-word="${i}" aria-label="${esc(w.w)}を再生"><b lang="en">${esc(w.w)}</b><span class="ipa">${esc(w.ipa)}</span><small>${esc(w.seg)}</small></button>`}).join('');
   let lastG='';const syms=(l.symbols||[]).map(y=>{const ex=y.ex||[];const first=ex[0];
     const att=e=>e.w!=null?`data-word="${e.w}"`:`data-lw="${e.line},${e.j}"`;
@@ -264,7 +278,7 @@ function lessonView(l){
   <main class="wrap">
   ${lines?`<h2>会話</h2><section class="panel"><div class="ctrls top"><button class="bigplay" data-all data-label="会話をぜんぶ聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span><span class="tx">会話をぜんぶ聞く</span></button><div class="seg" role="group" aria-label="はやさ"><button data-speed="normal" aria-pressed="${speed==='normal'}">ふつう</button><button data-speed="slow" aria-pressed="${speed==='slow'}">ゆっくり</button></div></div>
   <div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>${(l.characters||[]).map(c=>`<button class="pbtn" data-practice="role" data-role="${esc(c.key)}" aria-pressed="false">${esc(c.ja)}役</button>`).join('')}</div></section>
-  <p class="howto">${HOWTO}</p>
+  <p class="howto">${HOWTO}</p>${l.csNote?`<p class="legend">${esc(l.csNote)}</p>`:''}
   <details class="tips"><summary>使い方・メモ・再生バー</summary><p class="sub">${HOWTO2}</p><p class="sub">${PRNOTE}</p><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p><p class="sub">大きい字は強く、小さい字は弱く読む語です。</p>${players?`<p class="sub">とちゅうから聞きたいときは、この再生バーを使えます。</p><div class="players">${players}</div>`:''}</details>
   <ol class="lines" id="lines">${lines}</ol>`:(players?`<section class="panel"><div class="players">${players}</div></section>`:'')}
   ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語のカードをタップすると音が出ます。</p>${l.audio&&l.audio.words?'<button class="midplay" data-allw data-label="48語を順に聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span> <span class="tx">48語を順に聞く</span></button>':''}<div class="words">${words}</div>`:''}
