@@ -102,6 +102,14 @@ body.fl-on footer{padding-bottom:100px}
 .line.turn::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:4px;border-radius:2px;background:var(--cheese);transform-origin:left;animation:prw var(--wait,3s) linear forwards}
 .line.turn.hold::after{animation-play-state:paused}
 @keyframes prw{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.panel .ctrls.top{margin-top:0;gap:12px 16px}
+.bigplay{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;background:var(--sky);color:#fff;font-weight:800;font-size:19px;min-height:58px;padding:0 24px 0 9px;box-shadow:0 3px 0 rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
+.bigplay .i,.midplay .i{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--sky);display:inline-grid;place-items:center;font-size:17px}
+.bigplay[aria-pressed=true]{background:var(--cheese);color:var(--cheese-ink)}
+.midplay{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--sky);background:transparent;border-radius:99px;min-height:48px;padding:0 16px 0 4px;font-weight:700;margin:2px 0 8px;-webkit-tap-highlight-color:transparent}
+.midplay .i{width:36px;height:36px;background:var(--sky);color:#fff}
+.midplay[aria-pressed=true]{background:var(--cheese);border-color:var(--cheese);color:var(--cheese-ink)}
+details.tips .players{margin-top:8px}
 .howto{background:var(--sky2);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:15px}
 .howto b{color:var(--sky)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
@@ -119,12 +127,17 @@ body.fl-on footer{padding-bottom:100px}
 .c-vf{--fam:var(--vf)}.c-vc{--fam:var(--vc)}.c-vb{--fam:var(--vb)}.c-vd{--fam:var(--vd)}.c-cs{--fam:var(--cs)}
 .symg h3{font-size:16px;margin:18px 0 8px;color:var(--soft)}
 .syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.sym{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--fam);border-radius:14px;padding:8px}
-.symb{display:grid;justify-items:center;gap:0;width:92px;border:0;border-radius:12px;padding:4px 0 6px;background:color-mix(in srgb,var(--fam) 14%,transparent);color:var(--fam);-webkit-tap-highlight-color:transparent}
-.symb .mouth svg{width:84px;height:56px;display:block}
+.sym{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--fam);border-radius:14px;padding:8px}
+.symb{display:grid;justify-items:center;gap:0;width:116px;border:0;border-radius:12px;padding:4px 0 6px;background:color-mix(in srgb,var(--fam) 14%,transparent);color:var(--fam);-webkit-tap-highlight-color:transparent}
+.symb .side svg{width:108px;height:108px;display:block;color:var(--ink)}
+.sym .fc,.sym .brr{margin:0 0 4px;font-size:14px;line-height:1.45}
+.sym .fc b{color:#1f86d6}
+.fk{display:inline-block;font-size:11.5px;font-weight:800;background:var(--sky2);border-radius:6px;padding:0 6px;margin-right:6px}
+.bm{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}.bm i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.bm.b1 i:nth-child(-n+1),.bm.b2 i:nth-child(-n+2),.bm.b3 i:nth-child(-n+3){background:#5b7086}
 .symb .sy{font-size:26px;line-height:1.1;font-weight:700}
 .symb.on{background:var(--cheese);color:var(--cheese-ink)}
-.sym .hint{margin:0 0 6px;font-size:14px;line-height:1.45}
+.sym .hint{margin:0 0 4px;font-size:14px;line-height:1.5}
 .vb{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:0 8px;margin-right:6px;border:1.5px solid var(--fam);color:var(--fam)}
 .ex{display:flex;flex-wrap:wrap;gap:6px}
 .exw{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:3px 9px;min-height:40px;font-size:14.5px;text-align:start;-webkit-tap-highlight-color:transparent}
@@ -240,8 +253,8 @@ function lessonView(l){
   let lastG='';const syms=(l.symbols||[]).map(y=>{const ex=y.ex||[];const first=ex[0];
     const att=e=>e.w!=null?`data-word="${e.w}"`:`data-lw="${e.line},${e.j}"`;
     const h=y.g!==lastG?`${lastG?'</div></div>':''}<div class="symg"><h3>${esc(y.g)}</h3><div class="syms">`:'';lastG=y.g;
-    const vb=y.m&&y.m.v!=null?`<span class="vb">${y.m.v?'声':'息'}</span>`:'';
-    return h+`<div class="sym c-${esc(y.c||'cs')}"><button class="symb" ${first?att(first):''} aria-label="${esc(y.s)} の例 ${esc(first?first.en:'')} を再生"><span class="mouth" data-m="${esc(JSON.stringify(y.m||{}))}"></span><span class="ipa sy">${esc(y.s)}</span></button><div><p class="hint">${vb}${esc(y.hint)}</p><div class="ex">${ex.map(e=>`<button class="exw" ${att(e)}><b lang="en">${esc(e.en)}</b> <span class="ipa">/${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}/</span></button>`).join('')}</div></div></div>`}).join('')+(lastG?'</div></div>':'');
+    const vb=y.voice!=null?`<span class="vb">${y.voice?'声あり':'声なし'}</span>`:'';const br=y.br||[0,''];
+    return h+`<div class="sym c-${esc(y.c||'cs')}"><button class="symb" ${first?att(first):''} aria-label="${esc(y.s)} の例 ${esc(first?first.en:'')} を再生"><span class="side" data-sv="${esc(JSON.stringify(y.sv||{}))}"></span><span class="ipa sy">${esc(y.s)}</span></button><div><p class="fc"><span class="fk">意識</span><b>${esc((y.focus||[]).join('・'))}</b> ${vb}</p><p class="hint">${esc(y.hint)}</p><p class="brr"><span class="fk">息</span><span class="bm b${br[0]}" aria-label="息の量 ${br[0]}"><i></i><i></i><i></i></span>${esc(br[1])}</p><div class="ex">${ex.map(e=>`<button class="exw" ${att(e)}><b lang="en">${esc(e.en)}</b> <span class="ipa">/${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}/</span></button>`).join('')}</div></div></div>`}).join('')+(lastG?'</div></div>':'');
   const pc=(p,k,x)=>`<button class="pc" data-pr="${k}" data-side="${x===p.a?'a':'b'}" aria-label="${esc(x.w)}（${esc(x.ja)}）を再生"><span class="pic" aria-hidden="true">${esc(x.pic)}</span><b lang="en">${esc(x.w)}</b><span class="ipa">/${x.hit?esc(x.pre)+'<mark>'+esc(x.hit)+'</mark>'+esc(x.post):esc(String(x.ipa).replace(/\//g,''))}/</span><small>${esc(x.ja)}</small></button>`;
   const pairs=(l.pairs||[]).map((p,k)=>`<div class="pair" data-p="${k}"><div class="ph">${esc(p.s)}</div>${pc(p,k,p.a)}<button class="pq" data-q="${k}" aria-label="どっちかな（どちらかが流れます）">？</button>${pc(p,k,p.b)}<p class="tip">${esc(p.tip)}</p></div>`).join('');
   const pts=(l.points||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
@@ -249,14 +262,12 @@ function lessonView(l){
   const cav=(l.caveats||[]).map(c=>`<li>${esc(c)}</li>`).join('');
   $('#app').innerHTML=`<header class="band"><div class="wrap"><a class="back" href="#">← レッスン一覧</a><div class="lhead"><div>レッスン ${esc(l.no)}</div><h1>${esc(l.title)}</h1><p>${esc(l.subtitle)}</p><div class="cast">${(l.characters||[]).map(c=>`<span><i>${esc(c.ja)}</i> ${esc(c.desc)}</span>`).join('')}</div></div></div></header>
   <main class="wrap">
-  ${players?`<section class="panel"><div class="players">${players}</div></section>`:''}
-  ${lines?`<h2>会話</h2><p class="howto">${HOWTO}</p>
-  <div class="ctrls"><span class="t">1行ずつ再生：</span><div class="seg" role="group" aria-label="1行ずつ再生の速さ"><button data-speed="normal" aria-pressed="${speed==='normal'}">ふつう</button><button data-speed="slow" aria-pressed="${speed==='slow'}">ゆっくり</button></div>
-  </div>
-  <div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>${(l.characters||[]).map(c=>`<button class="pbtn" data-practice="role" data-role="${esc(c.key)}" aria-pressed="false">${esc(c.ja)}役</button>`).join('')}</div>
-  <details class="tips"><summary>使い方とメモ</summary><p class="sub">${HOWTO2}</p><p class="sub">${PRNOTE}</p><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p><p class="sub">大きい字は強く、小さい字は弱く読む語です。</p></details>
-  <ol class="lines" id="lines">${lines}</ol>`:''}
-  ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語のカードをタップすると音が出ます。</p><div class="words">${words}</div>`:''}
+  ${lines?`<h2>会話</h2><section class="panel"><div class="ctrls top"><button class="bigplay" data-all data-label="会話をぜんぶ聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span><span class="tx">会話をぜんぶ聞く</span></button><div class="seg" role="group" aria-label="はやさ"><button data-speed="normal" aria-pressed="${speed==='normal'}">ふつう</button><button data-speed="slow" aria-pressed="${speed==='slow'}">ゆっくり</button></div></div>
+  <div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>${(l.characters||[]).map(c=>`<button class="pbtn" data-practice="role" data-role="${esc(c.key)}" aria-pressed="false">${esc(c.ja)}役</button>`).join('')}</div></section>
+  <p class="howto">${HOWTO}</p>
+  <details class="tips"><summary>使い方・メモ・再生バー</summary><p class="sub">${HOWTO2}</p><p class="sub">${PRNOTE}</p><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p><p class="sub">大きい字は強く、小さい字は弱く読む語です。</p>${players?`<p class="sub">とちゅうから聞きたいときは、この再生バーを使えます。</p><div class="players">${players}</div>`:''}</details>
+  <ol class="lines" id="lines">${lines}</ol>`:(players?`<section class="panel"><div class="players">${players}</div></section>`:'')}
+  ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語のカードをタップすると音が出ます。</p>${l.audio&&l.audio.words?'<button class="midplay" data-allw data-label="48語を順に聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span> <span class="tx">48語を順に聞く</span></button>':''}<div class="words">${words}</div>`:''}
   ${pairs?`<h2>くらべっこ</h2><p class="sub">${esc(PAIRNOTE)}</p><div class="pairs">${pairs}</div>`:''}
   ${syms?`<h2>音のかたち</h2><p class="sub">${esc(l.symbolsNote)}</p>${syms}`:''}
   ${pts?`<details class="more"><summary>発音のポイント（くわしい説明）</summary><ol class="points">${pts}</ol></details>`:''}
@@ -370,24 +381,55 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target;if(!t)r
  const lw=t.closest('[data-lw]');if(lw){lwPlay(lw,root);return}
  const pr=t.closest('[data-pr]');if(pr){pairTap(pr,root);return}
  const q=t.closest('[data-q]');if(q){pairQuiz(q,root)}});
-// 口の絵（前から見た口）。母音は開き・横の広さ・丸めから描く。
-function mShape(cx,cy,sc,m){const r=m.r?1:0,rx=(14+m.w*7)*(r?0.72:1)*sc,ry=(3.5+m.o*4.6)*sc,sw=(r?7:4.5)*sc;
- let g=`<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#5b1d2b" stroke="#e8737f" stroke-width="${sw.toFixed(1)}"/>`;
- if(m.o>=0.8&&!r)g+=`<rect x="${(cx-rx*0.55).toFixed(1)}" y="${(cy-ry+sw*0.35).toFixed(1)}" width="${(rx*1.1).toFixed(1)}" height="${Math.min(3.5*sc,ry*0.45).toFixed(1)}" rx="1" fill="#fff"/>`;
- if(m.o>=1.2)g+=`<ellipse cx="${cx}" cy="${(cy+ry*0.5).toFixed(1)}" rx="${(rx*0.55).toFixed(1)}" ry="${(ry*0.32).toFixed(1)}" fill="#f19aa6"/>`;
- return g}
-function mouthSVG(m){let g='';const k=m&&m.k;
- if(k==='v')g=mShape(42,28,1,m);
- else if(k==='d')g=mShape(20,28,.68,m.a)+'<path d="M37 28h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+mShape(64,28,.68,m.b);
- else if(k==='lips')g='<path d="M16 28Q42 17 68 28Q42 39 16 28Z" fill="#e8737f"/><path d="M19 28Q42 25 65 28" stroke="#5b1d2b" stroke-width="2.2" fill="none"/>';
- else if(k==='teeth')g='<ellipse cx="42" cy="27" rx="21" ry="8" fill="#5b1d2b"/><path d="M19 25Q42 15 65 25" stroke="#e8737f" stroke-width="5" fill="none"/><path d="M19 32Q42 42 65 32" stroke="#e8737f" stroke-width="8" fill="none"/><rect x="31" y="22" width="22" height="11" rx="2" fill="#fff"/>';
- else if(k==='tongue')g='<ellipse cx="42" cy="28" rx="20" ry="10" fill="#5b1d2b" stroke="#e8737f" stroke-width="4"/><rect x="31" y="19.5" width="22" height="5.5" rx="1.5" fill="#fff"/><ellipse cx="42" cy="28.5" rx="12" ry="4.5" fill="#f19aa6"/><rect x="32" y="32" width="20" height="5" rx="1.5" fill="#fff"/>';
- else if(k==='round')g='<ellipse cx="42" cy="28" rx="9" ry="7.5" fill="#5b1d2b" stroke="#e8737f" stroke-width="7"/>';
- else if(k==='tip')g='<ellipse cx="42" cy="28" rx="20" ry="9" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="20.5" width="24" height="3.6" rx="1" fill="#fff"/><path d="M28 36Q34 24.5 42 24.5Q50 24.5 56 36Z" fill="#f19aa6"/>';
- else if(k==='back')g='<ellipse cx="42" cy="28" rx="20" ry="10" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="19.5" width="24" height="3.6" rx="1" fill="#fff"/><ellipse cx="42" cy="34" rx="12" ry="3.5" fill="#f19aa6"/>';
- else if(k==='open')g='<ellipse cx="42" cy="28" rx="20" ry="8" fill="#5b1d2b" stroke="#e8737f" stroke-width="4.5"/><rect x="30" y="21.5" width="24" height="3.6" rx="1" fill="#fff"/>';
- return '<svg viewBox="0 0 84 56" aria-hidden="true">'+g+'</svg>'}
-function fillMouths(root){root.querySelectorAll('.mouth[data-m]').forEach(x=>{try{x.innerHTML=mouthSVG(JSON.parse(x.dataset.m))}catch(_){}x.removeAttribute('data-m')})}
+// 横から見た口の絵（左が顔の前）。のど・舌・唇のどこを意識するかを青い丸で、声（のどのふるえ）と息の量を印で示す。舌の形は5点（舌先・舌の前・舌の真ん中・舌の奥・舌の根もと）。
+const TG={rest:[[25,55],[34,50],[50,47],[64,51],[72,66]],alv:[[25,41.8],[32,45],[48,48],[63,52],[72,66]],sib:[[26,43.6],[32,46],[48,48],[63,52],[72,66]],
+ lat:[[25,41.8],[32,46],[48,52],[63,54],[72,66]],den:[[21.5,46.5],[29,49],[47,49],[63,52],[72,66]],vel:[[25,56],[36,51],[52,42],[64,36.8],[72,62]],
+ post:[[27,47],[31,42.5],[46,44],[62,51],[72,66]],pal:[[24,52],[32,44],[44,37.5],[60,44],[72,64]],r:[[27,54],[36,46],[52,40],[66,45],[79,62]],
+ bk:[[25,56],[36,52],[52,44],[64,38.5],[72,62]],bkm:[[25,55],[36,51],[52,46],[64,41.5],[72,63]],hi:[[24,53],[32,46],[44,40.5],[60,46],[72,64]],
+ mid:[[24,54],[32,49],[45,44.5],[61,49],[72,65]],low:[[24,57],[33,54],[46,51],[62,54],[72,68]],cen:[[25,55],[35,51],[54,48],[64,52],[73,66]],
+ lowb:[[25,58],[36,57],[54,55],[66,56],[78,70]],mb:[[25,57],[36,54],[57,50],[66,50],[76,66]],sch:[[25,55],[34,50],[50,46.5],[64,50],[72,66]]};
+function cr(p){let d='';for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+ const c1=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],c2=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0]} ${c[1]}`}return d}
+function sideSVG(v){if(!v||!v.t)return'';const j=(v.j==null?0.3:v.j)*8,dn=y=>y+j*Math.max(0,Math.min(1,(y-38)/20));
+ const tg=(TG[v.t]||TG.rest).map(([x,y],i)=>[x,i<3?dn(y)+(v.t==='alv'||v.t==='lat'||v.t==='sib'||v.t==='den'||v.t==='post'?-j*(i===0?1:0.5):0):y+j*0.4]);
+ const L=v.l||'n',rx=L==='r'?-4:0;
+ let g='<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+ // 顔の線・鼻の通り道・のど
+ g+='<path d="M30 3C22 9 13 17 9 25L15 29" stroke="currentColor" stroke-width="1.6" opacity=".55"/>';
+ g+='<path d="M16 30L84 25.5C88 34 88 60 86.5 97" stroke="currentColor" stroke-width="1.4" opacity=".45"/>';
+ g+='<path d="M24 40Q28 35.5 34 35Q50 31 62 33" stroke="currentColor" stroke-width="1.8" opacity=".6"/>';
+ // 鼻への通り道（ふだんは上がって閉じる。m n ŋ では下がって開く）
+ g+=v.n?'<path d="M62 33Q69 38 70 49" stroke="#e8737f" stroke-width="3.2"/>':'<path d="M62 33Q71 33 77 39" stroke="#e8737f" stroke-width="3.2"/>';
+ // 上くちびる・上の歯
+ const ul=L==='c'?'M15 29C14 34 12 37 10 41Q15 44.5 20 43':`M15 29C14 34 ${12+rx} 37 ${10+rx} 40Q${15+rx/2} ${L==='r'?42:43.5} 20 42.5`;
+ g+=`<path d="${ul}" stroke="#e8737f" stroke-width="3.4"/></g>`;
+ g+='<path d="M20 40H24L23.3 48.5L20.2 47.5Z" fill="#fff" stroke="currentColor" stroke-width=".8" opacity=".95"/>';
+ // 下の歯・下くちびる・あご
+ const ly=L==='c'?-12.5:L==='t'?-9:L==='r'?-5:0;
+ g+=`<path d="M20.5 ${51.5+j}H23.6L24.4 ${59.5+j}H21Z" fill="#fff" stroke="currentColor" stroke-width=".8" opacity=".95"/>`;
+ g+=`<path d="M${10+rx} ${58+j+ly}Q${15+rx/2} ${54+j+ly} 21 ${55+j+ly}" fill="none" stroke="#e8737f" stroke-width="3.4" stroke-linecap="round"/>`;
+ g+=`<path d="M${10+rx} ${58+j+ly}C9 ${67+j} 14 ${75+j} 24 ${77+j}C42 ${79+j} 60 ${82+j*0.5} 70 97" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>`;
+ // 舌
+ g+=`<path d="M24 ${65+j}L${tg[0][0]} ${tg[0][1].toFixed(1)}${cr(tg)}L77 95Q46 ${83+j} 24 ${65+j}Z" fill="#f19aa6" stroke="#d65f72" stroke-width="1.2"/>`;
+ // 印：r は舌の根もとをのどへ、th は舌先が歯にふれる所、声のふるえ、息、鼻の息
+ if(v.t==='r')g+='<path d="M70 74H80m-3-3 3 3-3 3" stroke="#1f86d6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ if(v.v)g+='<path d="M90 82l4 2.5-4 2.5 4 2.5-4 2.5 4 2.5" fill="none" stroke="#e9731c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+ const b=v.b||0;if(b){const w=(0.7+b*0.75).toFixed(1),len=3+b*3;
+  if(v.n)g+=`<path d="M13 24L${13-len} ${24-len*0.6}" stroke="#5b7086" stroke-width="${w}" stroke-dasharray="2 2" stroke-linecap="round"/>`;
+  else if(v.l!=='c')g+=`<path d="M9 ${50+j*0.5}H${9-len}" stroke="#5b7086" stroke-width="${w}" stroke-dasharray="2 2" stroke-linecap="round"/>`}
+ const FP={tp:tg[0],fr:tg[1],md:tg[2],bk:[tg[3][0],tg[3][1]-1],th:[81,70],lp:[11,49+j*0.4],jw:[16,72+j],ns:[15,25]};
+ (v.f||[]).forEach(k=>{const q=FP[k];if(q)g+=`<circle cx="${q[0].toFixed(1)}" cy="${(+q[1]).toFixed(1)}" r="6.5" fill="#1f86d6" fill-opacity=".2" stroke="#1f86d6" stroke-width="1.5"/>`});
+ return '<svg viewBox="0 0 100 100" aria-hidden="true">'+g+'</svg>'}
+function fillMouths(root){root.querySelectorAll('.side[data-sv]').forEach(x=>{try{x.innerHTML=sideSVG(JSON.parse(x.dataset.sv))}catch(_){}x.removeAttribute('data-sv')})}
+// 大きな再生ボタン：はやさ（ふつう・ゆっくり）に合わせて会話の音声をはじめから通して流す。もう一度でとめる。単語のボタンは48語を順に。
+function allAudio(b){const root=b.closest('.view')||document;return root.querySelector('audio[data-kind="'+(b.hasAttribute('data-allw')?'words':prKind())+'"]')}
+function allSync(){document.querySelectorAll('[data-all],[data-allw]').forEach(b=>{const a=allAudio(b),on=!!a&&!a.paused;b.setAttribute('aria-pressed',String(on));
+ const i=b.querySelector('.i'),t=b.querySelector('.tx');if(i)i.textContent=on?'❚❚':'▶';if(t)t.textContent=on?'とめる':b.dataset.label})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-all],[data-allw]');if(!b)return;const a=allAudio(b);if(!a)return;
+ if(!a.paused){a.pause();return}const root=b.closest('.view')||document;root.querySelectorAll('audio').forEach(x=>{if(x!==a)x.pause()});
+ if(a.ended||(a.duration&&a.currentTime>=a.duration-0.3))a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})});
+['play','pause','ended'].forEach(t=>document.addEventListener(t,allSync,true));
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-speed]'))setTimeout(allSync,0)});
 /*/FOLLOW*/
 const prAudio=()=>audio,prKind=()=>store.get('speed','normal'),prBefore=()=>stop();
 const prData=k=>{const x=cur&&cur.audio&&cur.audio[k];return x?{src:blobs[cur.id+'/'+k],segs:x.segs,words:x.words}:null};
@@ -395,7 +437,7 @@ const PRNOTE='まねっこ：1行聞くごとに、まねして言う時間が�
 const flData=a=>{const x=cur&&cur.audio&&cur.audio[a.dataset.kind];return x?{kind:a.dataset.kind,segs:x.segs,words:x.words,label:x.label}:null};
 
 // 文は最初ぼかしておき、触った所だけ見せる（ボタンは使わない）。名前を触るとその行の3つをまとめて切りかえ。
-const HOWTO='<b>▶</b>で聞いて、たしかめたい所を<b>タッチ</b>するとはっきり見えます。';
+const HOWTO='<b>▶</b>で聞いて、ぼやけた文を<b>タッチ</b>するとはっきり見えます。';
 const HOWTO2='もう一度タッチでまたぼやけます。名前をタッチすると、その行をまとめて切りかえます。上の再生ボタンで会話を通して聞くと、今読んでいる行と単語が光り、画面も自動で進みます（ぼかしたままでも光ります）。';
 const PAIRNOTE='絵を触ると音が出ます。2つを続けて聞きくらべよう。「？」を押すとどちらかが流れるので、聞こえた方の絵を触ってね。';
 function toggleText(el){el.classList.toggle('clear')}

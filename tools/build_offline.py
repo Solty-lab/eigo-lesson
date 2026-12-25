@@ -56,29 +56,32 @@ def lesson_html(item, l):
            ''.join(f'<span><i>{e(c["ja"])}</i> {e(c.get("desc"))}</span>' for c in l.get('characters', [])),
            '</div></div></div></header><main class="wrap">']
     au = l.get('audio', {})
+    players = []
     if au:
-        out.append('<section class="panel"><div class="players">')
         for k, a in au.items():
             if a.get('hidden'):
                 continue
             src = audio_b64(os.path.join(SITE, item['path'], a['file']))
             segs = json.dumps(a.get('segs', []))
             wds = json.dumps(a.get('words'))
-            out.append(f'<div><label>{e(a.get("label"))}</label><audio controls preload="metadata" data-kind="{e(k)}" '
-                       f'data-label="{e(a.get("label"))}" data-segs="{e(segs)}" data-words="{e(wds)}" src="{src}"></audio></div>')
-        out.append('</div></section>')
+            players.append(f'<div><label>{e(a.get("label"))}</label><audio controls preload="metadata" data-kind="{e(k)}" '
+                           f'data-label="{e(a.get("label"))}" data-segs="{e(segs)}" data-words="{e(wds)}" src="{src}"></audio></div>')
         for k, a in au.items():   # 画面に出さない音声（くらべっこ）
             if a.get('hidden'):
                 out.append(f'<audio hidden preload="metadata" data-kind="{e(k)}" data-segs="{e(json.dumps(a.get("segs", [])))}" src="{audio_b64(os.path.join(SITE, item["path"], a["file"]))}"></audio>')
+    pl = ('<div class="players">' + ''.join(players) + '</div>') if players else ''
     if l.get('lines'):
-        out.append(f'<h2>会話</h2><p class="howto js-only">{HOWTO}</p>')
-        out.append('<div class="ctrls js-only"><span class="t">1行ずつ再生：</span><div class="seg" role="group">'
+        out.append('<h2>会話</h2><section class="panel js-only"><div class="ctrls top"><button class="bigplay" data-all data-label="会話をぜんぶ聞く" aria-pressed="false">'
+                   '<span class="i" aria-hidden="true">▶</span><span class="tx">会話をぜんぶ聞く</span></button><div class="seg" role="group" aria-label="はやさ">'
                    '<button data-speed="normal">ふつう</button><button data-speed="slow">ゆっくり</button></div></div>'
-                   '<div class="ctrls practice js-only"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>'
+                   '<div class="ctrls practice"><span class="t">れんしゅう：</span><button class="pbtn" data-practice="mimic" aria-pressed="false">まねっこ</button>'
                    + ''.join(f'<button class="pbtn" data-practice="role" data-role="{e(c["key"])}" aria-pressed="false">{e(c["ja"])}役</button>' for c in l.get('characters', []))
-                   + '</div><details class="tips"><summary>使い方とメモ</summary>'
+                   + f'</div></section><p class="howto js-only">{HOWTO}</p><details class="tips"><summary>使い方・メモ・再生バー</summary>'
                    f'<p class="sub js-only">{HOWTO2}</p><p class="sub js-only">{PRNOTE}</p><p class="sub">{e(l.get("intro"))}</p><p class="sub">{e(l.get("ipaNote"))}</p>'
-                   '<p class="sub">大きい字は強く、小さい字は弱く読む語です。</p></details><ol class="lines">')
+                   '<p class="sub">大きい字は強く、小さい字は弱く読む語です。</p>'
+                   + (f'<p class="sub">とちゅうから聞きたいときは、この再生バーを使えます。</p>{pl}' if pl else '') + '</details><ol class="lines">')
+    elif pl:
+        out.append(f'<section class="panel">{pl}</section>')
         for i, x in enumerate(l['lines']):
             c = names.get(x['who'], {'en': x['who'], 'ja': ''})
             out.append(f'<li class="line" data-who="{e(x["who"])}"><button class="play js-only" data-line="{i}" aria-label="{i+1}行目を再生">{PLAY}</button>'
@@ -86,7 +89,9 @@ def lesson_html(item, l):
                        f'<div class="en" lang="en" tabindex="0">{span_ln(x["en"], x["ipa"])[0]}</div><div class="ipa" tabindex="0">{span_ln(x["en"], x["ipa"])[1]}</div><div class="ja" tabindex="0">{e(x["ja"])}</div></div></li>')
         out.append('</ol>')
     if l.get('words'):
-        out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p><div class="words">')
+        out.append(f'<h2>{e(l.get("wordsTitle", "単語"))}</h2><p class="sub">{e(l.get("wordsNote"))} 単語のカードをタップすると音が出ます。</p>'
+                   + ('<button class="midplay js-only" data-allw data-label="48語を順に聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span> <span class="tx">48語を順に聞く</span></button>' if au.get('words') else '')
+                   + '<div class="words">')
         last = ''
         for i, w in enumerate(l['words']):
             L = str(w['w'])[0].upper()
@@ -113,11 +118,13 @@ def lesson_html(item, l):
                 last = y['g']
             ex = y.get('ex', [])
             att = lambda x: f'data-word="{x["w"]}"' if 'w' in x else f'data-lw="{x["line"]},{x["j"]}"'
-            vb = f'<span class="vb">{"声" if y["m"]["v"] else "息"}</span>' if y.get('m', {}).get('v') is not None else ''
+            vb = f'<span class="vb">{"声あり" if y["voice"] else "声なし"}</span>' if y.get('voice') is not None else ''
+            br = y.get('br', [0, ''])
             chips = ''.join(f'<button class="exw" {att(x)}><b lang="en">{e(x["en"])}</b> <span class="ipa">/{e(x["pre"])}<mark>{e(x["hit"])}</mark>{e(x["post"])}/</span></button>' for x in ex)
             out.append(f'<div class="sym c-{e(y.get("c", "cs"))}"><button class="symb" {att(ex[0]) if ex else ""} aria-label="{e(y["s"])} の例 {e(ex[0]["en"]) if ex else ""} を再生">'
-                       f'<span class="mouth" data-m="{e(json.dumps(y.get("m", {}), ensure_ascii=False))}"></span><span class="ipa sy">{e(y["s"])}</span></button>'
-                       f'<div><p class="hint">{vb}{e(y["hint"])}</p><div class="ex">{chips}</div></div></div>')
+                       f'<span class="side" data-sv="{e(json.dumps(y.get("sv", {}), ensure_ascii=False))}"></span><span class="ipa sy">{e(y["s"])}</span></button>'
+                       f'<div><p class="fc"><span class="fk">意識</span><b>{e("・".join(y.get("focus", [])))}</b> {vb}</p><p class="hint">{e(y["hint"])}</p>'
+                       f'<p class="brr"><span class="fk">息</span><span class="bm b{br[0]}" aria-label="息の量 {br[0]}"><i></i><i></i><i></i></span>{e(br[1])}</p><div class="ex">{chips}</div></div></div>')
         if last:
             out.append('</div></div>')
     if l.get('points'):
@@ -149,7 +156,7 @@ def main():
                     f'<small>{e(it.get("subtitle"))}</small><span class="tags">{"".join(f"<span>{e(t)}</span>" for t in it.get("tags", []))}</span></span></a></li>'
                     for it in lst)
     icon = img_b64(os.path.join(SITE, 'icon-180.png'))
-    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}.js .sub.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
+    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}.js .panel.js-only{display:block}.js .midplay.js-only{display:inline-flex}.js .sub.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
     doc = f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>えいごレッスン</title>
