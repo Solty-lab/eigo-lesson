@@ -140,23 +140,24 @@ def lesson_html(item, l):
             for k, p in enumerate(l['pairs'])) + '</div>')
     if l.get('symbols'):
         out.append(f'<h2>音のかたち</h2><p class="sub">{e(l.get("symbolsNote"))}</p>')
-        last = ''
-        for y in l['symbols']:
+        syl = l['symbols']
+        att = lambda x: f'data-word="{x["w"]}"' if 'w' in x else f'data-lw="{x["line"]},{x["j"]}"'
+        panels, chips, last = [], [], ''
+        for k, y in enumerate(syl):
+            ex = y.get('ex', []); br = y.get('br', [0, '']); sv = y.get('sv', {})
+            exs = ''.join(f'<button class="exw" {att(x)}><b lang="en">{e(x["en"])}</b> <span class="ipa">/{e(x["pre"])}<mark>{e(x["hit"])}</mark>{e(x["post"])}/</span></button>' for x in ex)
+            panels.append(f'<div class="sti c-{e(y.get("c", "cs"))}" data-k="{k}"{" hidden" if k else ""}><p class="sts"><span class="ipa">{e(y["s"])}</span><span class="vb">{"声あり" if sv.get("v") else "声なし"}</span></p>'
+                          f'<p class="fc"><span class="fk">意識</span><b>{e("・".join(y.get("focus", [])))}</b></p>'
+                          f'<p class="brr"><span class="fk">息</span><span class="bm b{br[0]}" aria-label="息の量 {br[0]}"><i></i><i></i><i></i></span></p><div class="ex">{exs}</div>'
+                          f'<details><summary>くわしく</summary><p class="hint">{e(y["hint"])}</p><p class="hint">息：{e(br[1])}</p></details></div>')
             if y['g'] != last:
-                out.append(('</div></div>' if last else '') + f'<div class="symg"><h3>{e(y["g"])}</h3><div class="syms">')
-                last = y['g']
-            ex = y.get('ex', [])
-            att = lambda x: f'data-word="{x["w"]}"' if 'w' in x else f'data-lw="{x["line"]},{x["j"]}"'
-            vb = f'<span class="vb">{"声あり" if y["voice"] else "声なし"}</span>' if y.get('voice') is not None else ''
-            br = y.get('br', [0, ''])
-            chips = ''.join(f'<button class="exw" {att(x)}><b lang="en">{e(x["en"])}</b> <span class="ipa">/{e(x["pre"])}<mark>{e(x["hit"])}</mark>{e(x["post"])}/</span></button>' for x in ex)
-            out.append(f'<div class="sym c-{e(y.get("c", "cs"))}"><button class="symb" {att(ex[0]) if ex else ""} aria-label="{e(y["s"])} の例 {e(ex[0]["en"]) if ex else ""} を再生">'
-                       f'<span class="side" data-sv="{e(json.dumps(y.get("sv", {}), ensure_ascii=False))}"></span><span class="ipa sy">{e(y["s"])}</span></button>'
-                       f'<div><p class="fc"><span class="fk">意識</span><b>{e("・".join(y.get("focus", [])))}</b> {vb}</p>'
-                       f'<p class="brr"><span class="fk">息</span><span class="bm b{br[0]}" aria-label="息の量 {br[0]}"><i></i><i></i><i></i></span></p><div class="ex">{chips}</div>'
-                       f'<details><summary>くわしく</summary><p class="hint">{e(y["hint"])}</p><p class="hint">息：{e(br[1])}</p></details></div></div>')
+                chips.append(('</div></div>' if last else '') + f'<div class="symg"><h3>{e(y["g"])}</h3><div class="syms">'); last = y['g']
+            vw = ' data-vw' if '母音' in y['g'] else ''
+            chips.append(f'<button class="symc c-{e(y.get("c", "cs"))}" data-k="{k}" data-s="{e(y["s"])}" data-sv="{e(json.dumps(sv, ensure_ascii=False))}" data-fn="{e(json.dumps(y.get("focus", []), ensure_ascii=False))}"{vw} '
+                         f'{att(ex[0]) if ex else ""} aria-label="{e(y["s"])} の形を見て、{e(ex[0]["en"]) if ex else ""} を聞く"><span class="ipa">{e(y["s"])}</span></button>')
         if last:
-            out.append('</div></div>')
+            chips.append('</div></div>')
+        out.append(f'<div class="stage"><div class="stv"></div><div class="stc">{"".join(panels)}</div></div><div class="chips">{"".join(chips)}</div>')
     if l.get('points'):
         out.append('<details class="more"><summary>発音のポイント（くわしい説明）</summary><ol class="points">' + ''.join(
             f'<li><b>{e(p["t"])}</b><span>{e(p["d"])}</span></li>' for p in l['points']) + '</ol></details>')
