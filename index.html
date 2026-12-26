@@ -122,6 +122,51 @@ details.tips .players{margin-top:8px}
 /* リズム：強く読む語は大きく、弱く読む語は小さく（ぼかしたままでも形で分かる） */
 .line .w.wk{font-size:.8em;opacity:.72}
 .line .en .w.st{font-size:1.05em}
+/* 息の流れ（のど→口→外）。ゆっくり動かして見せてから本当の速さの音 */
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.bcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.bcard h3{margin:0 0 2px;font-size:17px}
+.bcard .cue{margin:0 0 8px;font-size:14px;color:var(--soft);line-height:1.5}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"w p" "t t" "s s";gap:4px 8px;width:100%;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px;margin-top:6px;-webkit-tap-highlight-color:transparent}
+.brow.on{border-color:var(--cheese)}
+.brow .bw{grid-area:w;display:grid;align-content:center;gap:0}
+.brow .bw b{font-size:20px}.brow .bw small{color:var(--soft);font-size:12.5px}
+.brow .bw .i{width:30px;height:30px;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center;font-size:13px;margin-bottom:2px}
+.brow.on .bw .i{background:var(--cheese);color:var(--cheese-ink)}
+.pipe{grid-area:p;width:100%;height:auto;max-height:76px}
+.pipe .th{fill:color-mix(in srgb,#e9731c 10%,transparent);stroke:#e9731c;stroke-width:1.5}
+.pipe .vz{fill:none;stroke:#e9731c;stroke-width:2.4;stroke-linejoin:round;opacity:.15;transform-box:fill-box}
+.pipe.ph-voice .vz,.pipe.ph-vflow .vz{opacity:1;animation:bvz .07s linear infinite alternate}
+@keyframes bvz{to{transform:translateY(2px)}}
+.pipe .tube{fill:var(--sky2);stroke:#1f86d6;stroke-width:1.5}
+.pipe .gate{fill:#e8737f;transform-box:fill-box;transform-origin:center;transform:scaleY(.22);transition:transform .08s}
+.pipe.ph-hold .gate{transform:scaleY(1)}
+.pipe .pr circle{fill:#1f86d6;opacity:0;transition:opacity .25s}
+.pipe.ph-hold .pr circle{opacity:.85}
+.pipe .pt circle{fill:#5b7086;opacity:0}
+.pipe.ph-air .pt circle,.pipe.ph-flow .pt circle{animation:bpt .55s linear infinite;animation-delay:var(--d)}
+.pipe.ph-vflow .pt circle{animation:bpt .55s linear infinite;animation-delay:var(--d);fill-opacity:.55}
+.pipe.ph-voice .pt circle{animation:bpt 1.1s linear infinite;animation-delay:var(--d);fill-opacity:.2}
+@keyframes bpt{0%{opacity:0;transform:translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateX(52px)}}
+.pipe .puff{fill:#1f86d6;opacity:0;transform-box:fill-box;transform-origin:center}
+.pipe.ph-burst .puff{animation:bpf .45s ease-out}
+@keyframes bpf{0%{opacity:.75;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+.pipe .lb{font-size:10px;fill:currentColor;opacity:.6;text-anchor:middle}
+.tl{grid-area:t;position:relative;display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tl i{display:flex;align-items:center;justify-content:center;min-width:34px;font-style:normal;font-size:12px;font-weight:700;opacity:.75}
+.tl i.cur{opacity:1;box-shadow:inset 0 0 0 2px var(--ink)}
+.tl .k-hold{background:#cfd8e3;color:#26364a}.tl .k-burst{background:#1f86d6;color:#fff}
+.tl .k-air{background:repeating-linear-gradient(90deg,#cfe6f8 0 6px,#e9f4fd 6px 10px);color:#1b4f8f}
+.tl .k-voice{background:#ffd8b5;color:#7a3a00}.tl .k-flow{background:#d9ecfa;color:#1b4f8f}
+.tl .k-vflow{background:repeating-linear-gradient(90deg,#ffd8b5 0 6px,#d9ecfa 6px 10px);color:#7a3a00}
+.tl u{position:absolute;top:0;bottom:0;left:0;width:3px;background:var(--ink);opacity:0}
+.brow.on .tl u{opacity:.8}
+.brow .say{grid-area:s;min-height:1.4em;font-size:14px;font-weight:700;color:#1f86d6}
+@media (prefers-reduced-motion:reduce){.pipe *{animation-duration:0s!important}}
+/* 音のかたち：絵と動きを先に。説明は「くわしく」の中 */
+.symb.on .side circle{animation:fpulse .6s ease-in-out infinite alternate}
+@keyframes fpulse{to{fill-opacity:.55}}
+.sym details{margin-top:4px}.sym summary{cursor:pointer;font-size:13px;color:#1f86d6;font-weight:700;min-height:32px;display:flex;align-items:center}
 /* 会話の中での出し方の印 */
 .line .en .w{position:relative}
 .line .en .w.lk::after{content:"‿";position:absolute;right:-.62em;bottom:-.55em;color:#1f86d6;font-weight:800;font-size:1.05em;pointer-events:none}
@@ -268,9 +313,11 @@ function lessonView(l){
     const att=e=>e.w!=null?`data-word="${e.w}"`:`data-lw="${e.line},${e.j}"`;
     const h=y.g!==lastG?`${lastG?'</div></div>':''}<div class="symg"><h3>${esc(y.g)}</h3><div class="syms">`:'';lastG=y.g;
     const vb=y.voice!=null?`<span class="vb">${y.voice?'声あり':'声なし'}</span>`:'';const br=y.br||[0,''];
-    return h+`<div class="sym c-${esc(y.c||'cs')}"><button class="symb" ${first?att(first):''} aria-label="${esc(y.s)} の例 ${esc(first?first.en:'')} を再生"><span class="side" data-sv="${esc(JSON.stringify(y.sv||{}))}"></span><span class="ipa sy">${esc(y.s)}</span></button><div><p class="fc"><span class="fk">意識</span><b>${esc((y.focus||[]).join('・'))}</b> ${vb}</p><p class="hint">${esc(y.hint)}</p><p class="brr"><span class="fk">息</span><span class="bm b${br[0]}" aria-label="息の量 ${br[0]}"><i></i><i></i><i></i></span>${esc(br[1])}</p><div class="ex">${ex.map(e=>`<button class="exw" ${att(e)}><b lang="en">${esc(e.en)}</b> <span class="ipa">/${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}/</span></button>`).join('')}</div></div></div>`}).join('')+(lastG?'</div></div>':'');
+    return h+`<div class="sym c-${esc(y.c||'cs')}"><button class="symb" ${first?att(first):''} aria-label="${esc(y.s)} の例 ${esc(first?first.en:'')} を再生"><span class="side" data-sv="${esc(JSON.stringify(y.sv||{}))}"></span><span class="ipa sy">${esc(y.s)}</span></button><div><p class="fc"><span class="fk">意識</span><b>${esc((y.focus||[]).join('・'))}</b> ${vb}</p><p class="brr"><span class="fk">息</span><span class="bm b${br[0]}" aria-label="息の量 ${br[0]}"><i></i><i></i><i></i></span></p><div class="ex">${ex.map(e=>`<button class="exw" ${att(e)}><b lang="en">${esc(e.en)}</b> <span class="ipa">/${esc(e.pre)}<mark>${esc(e.hit)}</mark>${esc(e.post)}/</span></button>`).join('')}</div><details><summary>くわしく</summary><p class="hint">${esc(y.hint)}</p><p class="hint">息：${esc(br[1])}</p></details></div></div>`}).join('')+(lastG?'</div></div>':'');
   const pc=(p,k,x)=>`<button class="pc" data-pr="${k}" data-side="${x===p.a?'a':'b'}" aria-label="${esc(x.w)}（${esc(x.ja)}）を再生"><span class="pic" aria-hidden="true">${esc(x.pic)}</span><b lang="en">${esc(x.w)}</b><span class="ipa">/${x.hit?esc(x.pre)+'<mark>'+esc(x.hit)+'</mark>'+esc(x.post):esc(String(x.ipa).replace(/\//g,''))}/</span><small>${esc(x.ja)}</small></button>`;
   const pairs=(l.pairs||[]).map((p,k)=>`<div class="pair" data-p="${k}"><div class="ph">${esc(p.s)}</div>${pc(p,k,p.a)}<button class="pq" data-q="${k}" aria-label="どっちかな（どちらかが流れます）">？</button>${pc(p,k,p.b)}<p class="tip">${esc(p.tip)}</p></div>`).join('');
+  const bPipe=PIPE;
+  const breath=(l.breath||[]).map((c,ci)=>`<div class="bcard"><h3>${esc(c.t)}</h3><p class="cue">${esc(c.cue)}</p>${(c.rows||[]).map(r=>`<button class="brow" data-ph="${esc(JSON.stringify(r.ph))}" ${r.seg!=null?`data-seg="${r.seg}"`:`data-bl="${r.line},${r.j[0]},${r.j[1]}"`} aria-label="${esc(r.w)} の息の流れを見る"><span class="bw"><span class="i" aria-hidden="true">▶</span><b lang="en">${esc(r.w)}</b><small>${esc(r.ja||'')}</small></span>${bPipe}<span class="tl">${r.ph.map(([k,ms])=>`<i class="k-${k}" style="flex-grow:${ms}">${BL[k]}</i>`).join('')}<u></u></span><span class="say"></span></button>`).join('')}</div>`).join('');
   const pts=(l.points||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
   const notes=(l.notes||[]).map(p=>`<li><b>${esc(p.t)}</b><span>${esc(p.d)}</span></li>`).join('');
   const cav=(l.caveats||[]).map(c=>`<li>${esc(c)}</li>`).join('');
@@ -282,6 +329,7 @@ function lessonView(l){
   <details class="tips"><summary>使い方・メモ・再生バー</summary><p class="sub">${HOWTO2}</p><p class="sub">${PRNOTE}</p><p class="sub">${esc(l.intro)}</p><p class="sub">${esc(l.ipaNote)}</p><p class="sub">大きい字は強く、小さい字は弱く読む語です。</p>${players?`<p class="sub">とちゅうから聞きたいときは、この再生バーを使えます。</p><div class="players">${players}</div>`:''}</details>
   <ol class="lines" id="lines">${lines}</ol>`:(players?`<section class="panel"><div class="players">${players}</div></section>`:'')}
   ${words?`<h2>${esc(l.wordsTitle||'単語')}</h2><p class="sub">${esc(l.wordsNote)} 単語のカードをタップすると音が出ます。</p>${l.audio&&l.audio.words?'<button class="midplay" data-allw data-label="48語を順に聞く" aria-pressed="false"><span class="i" aria-hidden="true">▶</span> <span class="tx">48語を順に聞く</span></button>':''}<div class="words">${words}</div>`:''}
+  ${breath?`<h2>息の流れ</h2><p class="sub">${esc(l.breathNote)}</p><div class="bcards">${breath}</div>`:''}
   ${pairs?`<h2>くらべっこ</h2><p class="sub">${esc(PAIRNOTE)}</p><div class="pairs">${pairs}</div>`:''}
   ${syms?`<h2>音のかたち</h2><p class="sub">${esc(l.symbolsNote)}</p>${syms}`:''}
   ${pts?`<details class="more"><summary>発音のポイント（くわしい説明）</summary><ol class="points">${pts}</ol></details>`:''}
@@ -444,6 +492,26 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a.ended||(a.duration&&a.currentTime>=a.duration-0.3))a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})});
 ['play','pause','ended'].forEach(t=>document.addEventListener(t,allSync,true));
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-speed]'))setTimeout(allSync,0)});
+// 息の流れのデモ。のど（声）→口（閉じる・はじく）→外（息）を、ゆっくり（約9倍）動かして見せ、そのあと本当の速さの音を流す。
+const BL={hold:'止める',burst:'パッ',air:'息だけ',voice:'声',flow:'息',vflow:'声と息'};
+const BS={hold:'口を閉じて、息をためる（止める）',burst:'パッとはじく',air:'声はまだ。息だけが出る（声を遅らせる）',voice:'のどがふるえて、声が出る',flow:'息を止めずに流し続ける',vflow:'声を出しながら、息も流す'};
+const PIPE='<svg class="pipe" viewBox="0 0 232 66" aria-hidden="true"><rect class="th" x="4" y="14" width="42" height="36" rx="12"/><path class="vz" d="M11 32l4-7 4 14 4-14 4 14 4-14 4 14 3-7"/><text class="lb" x="25" y="62">のど</text><rect class="tube" x="46" y="22" width="108" height="20" rx="10"/><text class="lb" x="100" y="62">口</text><g class="pr"><circle cx="146" cy="32" r="3"/><circle cx="138" cy="27" r="3"/><circle cx="138" cy="37" r="3"/><circle cx="130" cy="32" r="3"/></g><rect class="gate" x="154" y="12" width="8" height="40" rx="3"/><circle class="puff" cx="176" cy="32" r="10"/><g class="pt"><circle cx="168" cy="32" r="3" style="--d:0s"/><circle cx="168" cy="26" r="2.5" style="--d:-.11s"/><circle cx="168" cy="38" r="2.5" style="--d:-.22s"/><circle cx="168" cy="30" r="2" style="--d:-.33s"/><circle cx="168" cy="35" r="2" style="--d:-.44s"/></g><text class="lb" x="200" y="62">外</text></svg>';
+const BD={el:null,raf:0};
+function bdPh(el,k,i){el.querySelector('.pipe').setAttribute('class','pipe'+(k?' ph-'+k:''));el.querySelectorAll('.tl i').forEach((x,n)=>x.classList.toggle('cur',n===i))}
+function bdStop(){cancelAnimationFrame(BD.raf);if(BD.el){BD.el.classList.remove('on');bdPh(BD.el,'',-1);BD.el.querySelector('.say').textContent=''}BD.el=null}
+function bdAudio(el,root){if(el.dataset.seg!=null){const d=prData('breath',root),g=d&&d.segs&&d.segs[+el.dataset.seg];return g?{src:d.src,s:g[0],e:g[1]}:null}
+ const [i,a,b]=el.dataset.bl.split(',').map(Number),d=prData('normal',root);if(!d||!d.words||!d.words[i])return null;const w=d.words[i];
+ return {src:d.src,s:Math.max(d.segs[i][0],w[a]-0.08),e:b+1<w.length?w[b+1]:d.segs[i][1]}}
+function bdRun(el,root){if(BD.el===el){bdStop();return}bdStop();prBefore();root.querySelectorAll('audio').forEach(a=>a.pause());
+ const ph=JSON.parse(el.dataset.ph),tot=ph.reduce((s,p)=>s+p[1],0),dur=ph.map(([k,ms])=>Math.max(ms*9,k==='burst'?450:550)),T=dur.reduce((s,x)=>s+x,0);
+ const say=el.querySelector('.say'),hd=el.querySelector('.tl u'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches?0.35:1;
+ BD.el=el;el.classList.add('on');const t0=performance.now();
+ const end=()=>{bdPh(el,'',-1);say.textContent='本当の速さ';const g=bdAudio(el,root);const fin=()=>{say.textContent='';el.classList.remove('on');hd.style.left='0'};
+  if(!g){BD.el=null;fin();return}BD.el=null;rgPlay(el,g.src,g.s,g.e,root,fin)};
+ const step=()=>{if(BD.el!==el)return;const t=(performance.now()-t0)/slow;if(t>=T){end();return}let i=0,acc=0;while(i<dur.length-1&&t>acc+dur[i]){acc+=dur[i];i++}
+  const pos=(ph.slice(0,i).reduce((s,p)=>s+p[1],0)+ph[i][1]*Math.min(1,(t-acc)/dur[i]))/tot;bdPh(el,ph[i][0],i);say.textContent=BS[ph[i][0]];hd.style.left=(pos*100)+'%';BD.raf=requestAnimationFrame(step)};
+ step()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.brow');if(!b)return;bdRun(b,b.closest('.view')||document)});
 /*/FOLLOW*/
 const prAudio=()=>audio,prKind=()=>store.get('speed','normal'),prBefore=()=>stop();
 const prData=k=>{const x=cur&&cur.audio&&cur.audio[k];return x?{src:blobs[cur.id+'/'+k],segs:x.segs,words:x.words}:null};

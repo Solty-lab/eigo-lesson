@@ -23,6 +23,7 @@ def img_b64(path):
 
 
 PRNOTE = ''
+PIPE = ''
 HOWTO2 = ''
 PAIRNOTE = ''
 HOWTO = ''   # index.html の HOWTO をそのまま使う（main で読み込む）
@@ -116,6 +117,18 @@ def lesson_html(item, l):
                 last = L
             out.append(f'<button class="word" data-word="{i}" aria-label="{e(w["w"])}を再生"><b lang="en">{e(w["w"])}</b><span class="ipa">{e(w["ipa"])}</span><small>{e(w.get("seg"))}</small></button>')
         out.append('</div>')
+    if l.get('breath'):
+        BL = {'hold': '止める', 'burst': 'パッ', 'air': '息だけ', 'voice': '声', 'flow': '息', 'vflow': '声と息'}
+        out.append(f'<h2>息の流れ</h2><p class="sub">{e(l.get("breathNote"))}</p><div class="bcards">')
+        for c in l['breath']:
+            out.append(f'<div class="bcard"><h3>{e(c["t"])}</h3><p class="cue">{e(c["cue"])}</p>')
+            for r in c['rows']:
+                src = f'data-seg="{r["seg"]}"' if r.get('seg') is not None else f'data-bl="{r["line"]},{r["j"][0]},{r["j"][1]}"'
+                tl = ''.join(f'<i class="k-{k}" style="flex-grow:{ms}">{BL[k]}</i>' for k, ms in r['ph'])
+                out.append(f'<button class="brow js-only" data-ph="{e(json.dumps(r["ph"]))}" {src} aria-label="{e(r["w"])} の息の流れを見る"><span class="bw"><span class="i" aria-hidden="true">▶</span>'
+                           f'<b lang="en">{e(r["w"])}</b><small>{e(r.get("ja", ""))}</small></span>{PIPE}<span class="tl">{tl}<u></u></span><span class="say"></span></button>')
+            out.append('</div>')
+        out.append('</div>')
     if l.get('pairs'):
         def pc(p, k, side):
             x = p[side]
@@ -139,8 +152,9 @@ def lesson_html(item, l):
             chips = ''.join(f'<button class="exw" {att(x)}><b lang="en">{e(x["en"])}</b> <span class="ipa">/{e(x["pre"])}<mark>{e(x["hit"])}</mark>{e(x["post"])}/</span></button>' for x in ex)
             out.append(f'<div class="sym c-{e(y.get("c", "cs"))}"><button class="symb" {att(ex[0]) if ex else ""} aria-label="{e(y["s"])} の例 {e(ex[0]["en"]) if ex else ""} を再生">'
                        f'<span class="side" data-sv="{e(json.dumps(y.get("sv", {}), ensure_ascii=False))}"></span><span class="ipa sy">{e(y["s"])}</span></button>'
-                       f'<div><p class="fc"><span class="fk">意識</span><b>{e("・".join(y.get("focus", [])))}</b> {vb}</p><p class="hint">{e(y["hint"])}</p>'
-                       f'<p class="brr"><span class="fk">息</span><span class="bm b{br[0]}" aria-label="息の量 {br[0]}"><i></i><i></i><i></i></span>{e(br[1])}</p><div class="ex">{chips}</div></div></div>')
+                       f'<div><p class="fc"><span class="fk">意識</span><b>{e("・".join(y.get("focus", [])))}</b> {vb}</p>'
+                       f'<p class="brr"><span class="fk">息</span><span class="bm b{br[0]}" aria-label="息の量 {br[0]}"><i></i><i></i><i></i></span></p><div class="ex">{chips}</div>'
+                       f'<details><summary>くわしく</summary><p class="hint">{e(y["hint"])}</p><p class="hint">息：{e(br[1])}</p></details></div></div>')
         if last:
             out.append('</div></div>')
     if l.get('points'):
@@ -161,7 +175,8 @@ def main():
     hero = re.search(r'const HERO=`(.*?)`;', idx, re.S).group(1)
     global HOWTO
     HOWTO = re.search(r"const HOWTO='(.*?)';", idx, re.S).group(1)
-    global PRNOTE, HOWTO2, PAIRNOTE
+    global PRNOTE, HOWTO2, PAIRNOTE, PIPE
+    PIPE = re.search(r"const PIPE='(.*?)';", idx, re.S).group(1)
     PRNOTE = re.search(r"const PRNOTE='(.*?)';", idx, re.S).group(1)
     HOWTO2 = re.search(r"const HOWTO2='(.*?)';", idx, re.S).group(1)
     PAIRNOTE = re.search(r"const PAIRNOTE='(.*?)';", idx, re.S).group(1)
@@ -172,7 +187,7 @@ def main():
                     f'<small>{e(it.get("subtitle"))}</small><span class="tags">{"".join(f"<span>{e(t)}</span>" for t in it.get("tags", []))}</span></span></a></li>'
                     for it in lst)
     icon = img_b64(os.path.join(SITE, 'icon-180.png'))
-    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}.js .panel.js-only{display:block}.js .midplay.js-only{display:inline-flex}.js .sub.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
+    extra_css = '.js .view{display:none}.js .view.cur{display:block}.js-only{display:none}.js .play.js-only{display:grid}.js .ctrls.js-only{display:flex}.js .howto.js-only{display:block}.js .panel.js-only{display:block}.js .midplay.js-only{display:inline-flex}.js .brow.js-only{display:grid}.js .sub.js-only{display:block}html:not(.js) .line{grid-template-columns:minmax(0,1fr)}'
     doc = f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>えいごレッスン</title>
